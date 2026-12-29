@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "Layout": {
+    "Cards": [
+      {
+        "Name": "Working",
+        "Details": "{activity}",
+        "State": "{model} \u00B7 {reasoning}",
+        "Scope": "Both",
+        "Seconds": 0,
+        "Enabled": true
+      },
+      {
+        "Name": "Session",
+        "Details": "Codex \u00B7 Session",
+        "State": "{session_tokens} tokens \u00B7 {elapsed}",
+        "Scope": "Codex",
+        "Seconds": 0,
+        "Enabled": true
+      },
+      {
+        "Name": "Breakdown",
+        "Details": "Codex \u00B7 Usage",
+        "State": "{input_tokens} in \u00B7 {output_tokens} out",
+        "Scope": "Codex",
+        "Seconds": 0,
+        "Enabled": true
+      }
+    ],
+    "Smart": true,
+    "IdleMinutes": 3,
+    "HideMinutes": 15,
+    "LeadSeconds": 8
+  },
+  "Rotate": true,
+  "Interval": 16
+}

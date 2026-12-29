@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "Layout": {
+    "Cards": [
+      {
+        "Name": "Activity",
+        "Details": "{activity}",
+        "State": "{app} desktop",
+        "Scope": "Both",
+        "Seconds": 0,
+        "Enabled": true
+      },
+      {
+        "Name": "Focus time",
+        "Details": "{app} \u00B7 Time",
+        "State": "{today_time} today \u00B7 {weekly_time} this week",
+        "Scope": "Both",
+        "Seconds": 0,
+        "Enabled": true
+      },
+      {
+        "Name": "Codex history",
+        "Details": "Codex \u00B7 {today_tokens} tokens today",
+        "State": "{weekly_tokens} this week \u00B7 {monthly_tokens} this month",
+        "Scope": "Codex",
+        "Seconds": 0,
+        "Enabled": true
+      }
+    ],
+    "Smart": true,
+    "IdleMinutes": 3,
+    "HideMinutes": 15,
+    "LeadSeconds": 8
+  },
+  "Rotate": true,
+  "Interval": 20
+}

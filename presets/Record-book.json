@@ -1,0 +1,45 @@
+{
+  "Version": 1,
+  "Layout": {
+    "Cards": [
+      {
+        "Name": "Activity",
+        "Details": "{activity}",
+        "State": "{app} desktop",
+        "Scope": "Both",
+        "Seconds": 0,
+        "Enabled": true
+      },
+      {
+        "Name": "Profile streaks",
+        "Details": "Work \u002B Codex \u00B7 Streaks",
+        "State": "Current {profile_streak} \u00B7 Best {profile_best_streak}",
+        "Scope": "Codex",
+        "Seconds": 0,
+        "Enabled": true
+      },
+      {
+        "Name": "Profile tokens",
+        "Details": "Work \u002B Codex \u00B7 Tokens",
+        "State": "{profile_lifetime_tokens} lifetime \u00B7 {profile_peak_tokens} daily peak",
+        "Scope": "Codex",
+        "Seconds": 0,
+        "Enabled": true
+      },
+      {
+        "Name": "Longest turn",
+        "Details": "Work \u002B Codex \u00B7 Longest turn",
+        "State": "{profile_longest_turn}",
+        "Scope": "Codex",
+        "Seconds": 0,
+        "Enabled": true
+      }
+    ],
+    "Smart": true,
+    "IdleMinutes": 3,
+    "HideMinutes": 15,
+    "LeadSeconds": 8
+  },
+  "Rotate": true,
+  "Interval": 18
+}

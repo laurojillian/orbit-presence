@@ -1,0 +1,21 @@
+name: Feature suggestion
+description: Suggest an improvement for Orbit Presence.
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: This suggestion will be public. Use fictional examples and omit personal information.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Explain what is difficult today and where it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: Describe your preferred behavior and what should stay private.
+    validations:
+      required: true

@@ -1,0 +1,29 @@
+{
+  "Version": 1,
+  "Layout": {
+    "Cards": [
+      {
+        "Name": "Activity",
+        "Details": "{activity}",
+        "State": "{app} desktop",
+        "Scope": "Both",
+        "Seconds": 0,
+        "Enabled": true
+      },
+      {
+        "Name": "Focus",
+        "Details": "Focus session",
+        "State": "{app} \u00B7 {elapsed}",
+        "Scope": "Both",
+        "Seconds": 0,
+        "Enabled": true
+      }
+    ],
+    "Smart": true,
+    "IdleMinutes": 3,
+    "HideMinutes": 15,
+    "LeadSeconds": 8
+  },
+  "Rotate": true,
+  "Interval": 25
+}

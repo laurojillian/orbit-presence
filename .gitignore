@@ -1,0 +1,41 @@
+# Local configuration, credentials and signing material
+project.local.json
+.env
+.env.*
+*.dpapi
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+publisher-private/
+
+# Builds and tools
+.vs/
+.idea/
+*.user
+*.suo
+bin/
+obj/
+artifacts/
+release/
+*.exe
+*.dll
+*.pdb
+*.sig
+*.zip
+__pycache__/
+.venv/
+
+# Test reports and machine-specific state
+*.log
+*.error
+orbit-test.txt
+test-*/
+fixture-*/
+window*.png
+settings*.json
+hooks.json
+analytics.json
+*.sqlite*
+*.jsonl

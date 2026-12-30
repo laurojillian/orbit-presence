@@ -1,0 +1,8 @@
+# Keep the original build inputs byte-for-byte, including embedded text resources.
+src/** -text
+*.gif binary
+*.ico binary
+*.png binary
+*.ps1 text eol=lf
+*.py text eol=lf
+LICENSE text eol=lf

@@ -1,0 +1,726 @@
+<Window Language="en-US" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Orbit Presence" WindowStartupLocation="CenterScreen" Width="1040" Height="780" MinWidth="810" MinHeight="680" Background="#0C101A" Foreground="#F3F6FC" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Muted" Color="#A0AEC5"/>
+  <SolidColorBrush x:Key="Mint" Color="#60E2C2"/>
+  <Style TargetType="TextBlock">
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style x:Key="Mute" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+   <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource Mute}">
+   <Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="Box" TargetType="Border">
+   <Setter Property="CornerRadius" Value="15"/><Setter Property="BorderBrush" Value="#283247"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Background" Value="#141B29"/><Setter Property="Padding" Value="22,18"/><Setter Property="Margin" Value="0,0,0,14"/>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#243049"/><Setter Property="Foreground" Value="#F3F6FC"/><Setter Property="Padding" Value="16,10"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Name="B" CornerRadius="9" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value=".77"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value=".55"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".45"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Foreground" Value="#F3F7FC"/><Setter Property="Background" Value="#0C1320"/><Setter Property="BorderBrush" Value="#364760"/><Setter Property="Padding" Value="11,9"/><Setter Property="CaretBrush" Value="White"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox"><Border Name="Outer" Background="{TemplateBinding Background}" CornerRadius="8" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"><ScrollViewer x:Name="PART_ContentHost"/></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Outer" Property="BorderBrush" Value="{StaticResource Mint}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <Border Width="43" Height="24" CornerRadius="12" Background="#3A465F" Name="Track"><Ellipse Name="Dot" Fill="#E1E9F7" Width="18" Height="18" HorizontalAlignment="Left" Margin="3"/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="{StaticResource Mint}"/><Setter TargetName="Dot" Property="Fill" Value="#0E2830"/><Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value=".78"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="White"/><Setter TargetName="Track" Property="BorderThickness" Value="1"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ScrollBar"><Setter Property="Width" Value="7"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar"><Grid Background="#0C101A"><Track Name="PART_Track" IsDirectionReversed="True"><Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#394862" CornerRadius="3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track></Grid></ControlTemplate></Setter.Value></Setter></Style>
+ 
+  <Style x:Key="Rail" TargetType="RepeatButton">
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+    <Grid Background="Transparent"><Border Height="4" VerticalAlignment="Center" CornerRadius="2" Background="{TemplateBinding Background}"/></Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Slider">
+   <Setter Property="IsMoveToPointEnabled" Value="True"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+    <Grid Height="22" Background="Transparent">
+     <Track Name="PART_Track">
+      <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Rail}" Background="#46BDA6" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton>
+      <Track.Thumb><Thumb Cursor="Hand" Width="16"><Thumb.Template><ControlTemplate TargetType="Thumb">
+       <Ellipse Width="14" Height="14" Fill="{StaticResource Mint}" Stroke="#B8FBEA" StrokeThickness="1"/>
+      </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Rail}" Background="#364963" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
+     </Track>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+  <Grid.Background><SolidColorBrush Color="#0C101A"/></Grid.Background><Grid.ColumnDefinitions><ColumnDefinition Width="205"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <Border Background="#101622" BorderBrush="#222D40" BorderThickness="0,0,1,0">
+   <DockPanel Margin="16,21,16,14">
+    <StackPanel DockPanel.Dock="Top">
+     <StackPanel Orientation="Horizontal" Margin="7,0,0,16"><Image Name="Mark" Width="40" Height="40"/><StackPanel Margin="11,0,0,0"><TextBlock Text="Orbit" FontSize="23" FontWeight="Bold"/><TextBlock Text="P R E S E N C E" Style="{StaticResource Label}" FontSize="10"/></StackPanel></StackPanel>
+     <TextBlock Text="OVERVIEW" Style="{StaticResource Label}" Margin="14,0,0,10"/>
+     <Button Name="Nav0" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE80F;" Margin="0,0,13,0"/><TextBlock Text="Dashboard"/></StackPanel></Button><Button Name="Nav1" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE9D2;" Margin="0,0,13,0"/><TextBlock Text="Analytics"/></StackPanel></Button><Button Name="Nav10" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE734;" Margin="0,0,13,0"/><TextBlock Text="Milestones"/></StackPanel></Button><Button Name="Nav8" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE768;" Margin="0,0,13,0"/><TextBlock Text="Live simulator"/></StackPanel></Button><TextBlock Text="SETTINGS" Style="{StaticResource Label}" Margin="14,11,0,6"/><Button Name="Nav6" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE77B;" Margin="0,0,13,0"/><TextBlock Text="Profiles"/></StackPanel></Button><Button Name="Nav5" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE70F;" Margin="0,0,13,0"/><TextBlock Text="Presence editor"/></StackPanel></Button><Button Name="Nav7" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE790;" Margin="0,0,13,0"/><TextBlock Text="Artwork packs"/></StackPanel></Button><Button Name="Nav2" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE7F4;" Margin="0,0,13,0"/><TextBlock Text="Appearance"/></StackPanel></Button><Button Name="Nav9" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE72E;" Margin="0,0,13,0"/><TextBlock Text="Privacy center"/></StackPanel></Button><Button Name="Nav3" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE71B;" Margin="0,0,13,0"/><TextBlock Text="Discord"/></StackPanel></Button><Button Name="Nav4" Margin="0,2" Padding="12,6" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="&#xE713;" Margin="0,0,13,0"/><TextBlock Text="System"/></StackPanel></Button>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+     <Button Name="Pause" Content="Pause" Margin="0,0,0,16"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Ellipse Name="Lamp" Width="7" Height="7" Fill="{StaticResource Mint}" Margin="0,0,7,0"/><TextBlock Name="Agent" Text="Assistant running" Style="{StaticResource Mute}"/></StackPanel>
+     <TextBlock Text="Orbit  0.9.2 β1   ·   Windows" HorizontalAlignment="Center" Style="{StaticResource Mute}" FontSize="11" Margin="0,8,0,0"/>
+    </StackPanel>
+    <Border/>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Column="1">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Grid Margin="30,26,30,22">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <DockPanel><Button Name="EditingProfile" DockPanel.Dock="Right" FontSize="12" Margin="8,0,9,0" Padding="10,7" Background="#203940" Foreground="{StaticResource Mint}" MaxWidth="164" VerticalAlignment="Center"/><TextBlock Name="Title" FontSize="25" FontWeight="SemiBold" Text="Activity"/></DockPanel>
+    <Border CornerRadius="16" Grid.Column="1" Background="#1E2B41" Padding="12,7" VerticalAlignment="Center">
+     <TextBlock Name="Status" Foreground="#BBD6FF" FontSize="12" FontWeight="SemiBold" Text="Local preview"/>
+    </Border>
+   </Grid>
+   <ScrollViewer Grid.Row="1" Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="30,0,30,0">
+    <StackPanel>
+     <StackPanel Name="Panel6" Visibility="Collapsed">
+ <Border Style="{StaticResource Box}" Background="#162A34" BorderBrush="#275053" Padding="16,12">
+  <DockPanel>
+   <Button Name="PinProfile" DockPanel.Dock="Right" MinWidth="135" MaxWidth="206" Padding="12,9" Background="#214548" Foreground="{StaticResource Mint}"/>
+   <StackPanel Margin="0,0,9,0"><TextBlock Name="LiveProfile" FontWeight="SemiBold" FontSize="16"/><TextBlock Name="MatchNote" Style="{StaticResource Mute}" Margin="0,4,0,0"/></StackPanel>
+  </DockPanel>
+ </Border>
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="0.46*" MinWidth="178"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <StackPanel>
+   <Border Style="{StaticResource Box}" Padding="11,13">
+    <StackPanel><DockPanel Margin="5,0,3,11">
+     <Button DockPanel.Dock="Right" Name="AddProfile" Content="+ Add" Padding="10,5" Foreground="{StaticResource Mint}" Background="#203940" FontSize="13"/>
+     <TextBlock Text="PROFILES" Style="{StaticResource Label}"/>
+    </DockPanel>
+    <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="ProfileRows"/></ScrollViewer>
+    <DockPanel Margin="2,10,2,2">
+     <Button Name="DropProfile" Content="Delete" DockPanel.Dock="Right" Padding="9,6" FontSize="13" Foreground="#FFB2B4" Background="#372432"/>
+     <StackPanel Orientation="Horizontal"><Button Name="UpProfile" Content="↑" Padding="10,6" ToolTip="Higher priority"/><Button Name="DownProfile" Content="↓" Padding="10,6" Margin="4,0,0,0" ToolTip="Lower priority"/></StackPanel>
+    </DockPanel></StackPanel>
+   </Border>
+   <TextBlock Text="First matching rule wins. Hidden profiles always take priority." Style="{StaticResource Mute}" LineHeight="19" Margin="4,0"/>
+  </StackPanel>
+  <StackPanel Grid.Column="2">
+   <Border Style="{StaticResource Box}" Padding="17,15">
+    <StackPanel>
+     <StackPanel Name="DefaultInfo">
+      <TextBlock Text="Default profile" FontSize="18" FontWeight="SemiBold"/>
+      <TextBlock Text="Orbit uses these cards when no rule matches. Default privacy settings also limit what other profiles can share." Style="{StaticResource Mute}" LineHeight="20" Margin="0,8,0,14"/>
+      <TextBlock Text="Choose a profile on the left to edit its rules. Enable a rule, then click Save to switch automatically." LineHeight="21" Margin="0,0,0,14"/>
+      <TextBlock Text="STARTER PROFILES" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+      <TextBlock Text="Developer for Codex, Casual for ChatGPT, Statistics after 30 minutes, Night Shift from 22:00 to 06:00 and Private for a matching folder." Style="{StaticResource Mute}" LineHeight="20"/>
+     </StackPanel>
+     <StackPanel Name="ProfileRule">
+      <DockPanel Margin="0,0,0,7"><CheckBox DockPanel.Dock="Right" Name="RuleOn" AutomationProperties.Name="Enable rule"/><TextBlock DockPanel.Dock="Right" Text="Enable rule" Style="{StaticResource Mute}" Margin="0,0,8,0"/><TextBlock Text="Profile name" FontWeight="SemiBold"/></DockPanel>
+      <DockPanel><Button DockPanel.Dock="Right" Name="RuleApp" Width="108" Padding="6,8" Margin="8,0,0,0" FontSize="13"/><TextBox Name="RuleName" MaxLength="28" AutomationProperties.Name="Profile name"/></DockPanel>
+      <TextBlock Text="Codex project or folder  ·  optional" Style="{StaticResource Mute}" Margin="0,10,0,5"/>
+      <TextBox Name="RuleProject" MaxLength="512" ToolTip="Exact project or folder name, or a full path including its subfolders"/>
+      <Grid Margin="0,10,0,0">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel><TextBlock Text="After (min)" Style="{StaticResource Mute}" Margin="0,0,0,4"/><TextBox Name="RuleMin" MaxLength="4" ToolTip="Session length in minutes, 0 to 1440"/></StackPanel>
+       <StackPanel Grid.Column="2"><TextBlock Text="From" Style="{StaticResource Mute}" Margin="0,0,0,4"/><TextBox Name="RuleFrom" MaxLength="5" ToolTip="Local time, HH:mm"/></StackPanel>
+       <StackPanel Grid.Column="4"><TextBlock Text="Until" Style="{StaticResource Mute}" Margin="0,0,0,4"/><TextBox Name="RuleTo" MaxLength="5" ToolTip="Local time, HH:mm"/></StackPanel>
+      </Grid>
+      <TextBlock Text="Local time in HH:mm. Leave both times blank for all day." Style="{StaticResource Mute}" Margin="0,6,0,12"/>
+      <DockPanel><CheckBox DockPanel.Dock="Right" Name="RuleHide" AutomationProperties.Name="Hide Discord activity"/><TextBlock Text="Hide Discord activity" FontWeight="SemiBold"/></DockPanel>
+     </StackPanel>
+     <Border Height="1" Background="#2A394C" Margin="0,16"/>
+     <TextBlock Text="CUSTOMIZE THIS PROFILE" Style="{StaticResource Label}" Margin="0,0,0,9"/>
+     <WrapPanel><Button Name="ProfileCards" Content="Cards" Padding="12,8" Margin="0,0,6,6"/><Button Name="ProfilePacks" Content="Artwork" Padding="12,8" Margin="0,0,6,6"/><Button Name="ProfileFields" Content="Privacy" Padding="12,8" Margin="0,0,6,6"/><Button Name="ProfilePreview" Content="Simulate" Foreground="{StaticResource Mint}" Background="#203940" Padding="12,8" Margin="0,0,0,6"/></WrapPanel>
+    </StackPanel>
+   </Border>
+  </StackPanel>
+ </Grid>
+</StackPanel>
+<StackPanel Name="Panel7" Visibility="Collapsed">
+ <DockPanel Margin="0,0,0,12">
+  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><TextBlock Text="Activity" Style="{StaticResource Mute}" Margin="0,0,9,0"/><Button Name="ArtScene" Width="254" AutomationProperties.Name="Activity" Padding="12,8" FontSize="13"/></StackPanel>
+  <StackPanel><TextBlock Text="SELECTED PACK" Style="{StaticResource Label}"/><TextBlock Name="PackName" FontWeight="SemiBold" FontSize="18"/></StackPanel>
+ </DockPanel>
+ <Border Style="{StaticResource Box}" Padding="15,12" Margin="0,0,0,14">
+  <StackPanel>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Image Name="CustomImage" Width="54" Height="54" Margin="0,0,12,0"/>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+     <TextBlock Name="CurrentSymbol" Style="{StaticResource Label}"/>
+     <TextBlock Name="CurrentFile" FontWeight="SemiBold" Margin="0,3,0,0"/>
+    </StackPanel>
+    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+     <TextBlock Text="Symbol" Style="{StaticResource Mute}" Margin="0,0,9,0"/>
+     <Button Name="OverrideIcon" Width="186" AutomationProperties.Name="Symbol" ToolTip="Choose a symbol from this pack" Padding="10,8" FontSize="13" Margin="0,0,6,0"/>
+     <Button Name="ClearOverride" Content="Reset" ToolTip="Use the default symbol for this status" FontSize="13" Padding="10,8"/>
+    </StackPanel>
+   </Grid>
+   <Border Height="1" Background="#2A374A" Margin="0,10"/>
+   <DockPanel><Button Name="ClearOverrides" DockPanel.Dock="Right" Content="Reset all" Padding="10,5" FontSize="12"/><TextBlock Name="OverrideTitle" FontSize="13" FontWeight="SemiBold"/></DockPanel>
+   <WrapPanel Name="CustomList"/>
+  </StackPanel>
+ </Border>
+ <TextBlock Name="PackNote" Style="{StaticResource Mute}" Margin="0,0,0,12"/>
+ <UniformGrid Columns="3" Name="PackGrid" Margin="-5,-5,-5,9"/>
+</StackPanel>
+<StackPanel Name="Panel8" Visibility="Collapsed">
+ <WrapPanel Name="SimChoices" Margin="0,0,0,7">
+  <Button Name="SimPlan" Padding="12,8" Margin="0,0,7,6" Foreground="{StaticResource Mint}" Background="#203940"/>
+  <Button Name="SimApp" Padding="12,8" Margin="0,0,7,6"/>
+  <Button Name="SimAction" Padding="12,8" Margin="0,0,7,6"/>
+  <Button Name="SimPack" Padding="12,8" Margin="0,0,7,6"/>
+  <Button Name="SimSpeed" Padding="12,8" Margin="0,0,0,6"/>
+ </WrapPanel>
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*" MinWidth="180"/></Grid.ColumnDefinitions>
+  <Border Style="{StaticResource Box}" Padding="16,14">
+   <StackPanel>
+    <DockPanel Margin="0,0,0,12"><TextBlock Name="SimCounter" DockPanel.Dock="Right" Style="{StaticResource Mute}"/><TextBlock Name="SimMode" Style="{StaticResource Label}" Foreground="{StaticResource Mint}"/></DockPanel>
+    <Border CornerRadius="12" Background="#232428" Padding="14">
+     <StackPanel>
+      <DockPanel Margin="0,0,0,14">
+       <Grid Width="38" Height="38" Margin="0,0,11,0"><Ellipse Fill="#5865F2"/><TextBlock Text="O" HorizontalAlignment="Center" FontWeight="Bold" FontSize="20"/><Ellipse HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="13" Height="13" Stroke="#232428" StrokeThickness="3" Fill="#23A55A"/></Grid>
+       <StackPanel VerticalAlignment="Center"><TextBlock Text="Orbit Demo" FontSize="16" FontWeight="Bold"/><TextBlock Text="orbit_demo" FontSize="12" Foreground="#CECFD2"/></StackPanel>
+      </DockPanel>
+      <Border Background="#303136" CornerRadius="9" Padding="12">
+       <StackPanel>
+        <TextBlock Text="Playing a game" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,9"/>
+        <DockPanel>
+         <Image Name="SimImage" Width="78" Height="78" Margin="0,0,12,0" VerticalAlignment="Top"/>
+         <StackPanel VerticalAlignment="Center">
+          <TextBlock Name="SimTitle" FontWeight="Bold" FontSize="15"/>
+          <TextBlock Name="SimFirst" FontSize="13" Margin="0,3,0,2" Foreground="#E1E2E5"/>
+          <TextBlock Name="SimSecond" FontSize="13" Foreground="#E1E2E5"/>
+          <TextBlock Name="SimTime" FontSize="12" Foreground="#75DC99" Margin="0,4,0,0"/>
+         </StackPanel>
+        </DockPanel>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+    </Border>
+    <DockPanel Margin="0,14,0,6"><TextBlock Name="SimLeft" DockPanel.Dock="Right" Style="{StaticResource Mute}"/><TextBlock Name="SimNow" FontWeight="SemiBold" FontSize="13"/></DockPanel>
+    <Grid Height="4" Background="#304259"><Border Name="SimProgress" HorizontalAlignment="Left" Background="{StaticResource Mint}" CornerRadius="2"/></Grid>
+    <StackPanel Name="Transport" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+     <Button Name="SimPrev" Content="◀" Padding="14,8" ToolTip="Previous card"/>
+     <Button Name="SimPlay" MinWidth="86" Padding="12,8" Margin="7,0" Background="{StaticResource Mint}" Foreground="#102527"/>
+     <Button Name="SimNext" Content="▶" Padding="14,8" ToolTip="Next card"/>
+    </StackPanel>
+   </StackPanel>
+  </Border>
+  <Border Grid.Column="2" Style="{StaticResource Box}" Padding="11,14"><StackPanel>
+   <TextBlock Text="PLAYLIST" Style="{StaticResource Label}" Margin="6,0,0,10"/>
+   <ScrollViewer MaxHeight="318" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="SimRows"/></ScrollViewer>
+  </StackPanel></Border>
+ </Grid>
+ <Border Style="{StaticResource Box}" Padding="16,13"><DockPanel>
+  <Button Name="Broadcast" DockPanel.Dock="Right" Padding="13,9" Margin="12,0,0,0" VerticalAlignment="Center"/>
+  <StackPanel><TextBlock Name="DemoTitle" FontWeight="SemiBold"/><TextBlock Name="DemoInfo" Style="{StaticResource Mute}" Margin="0,4,0,0" LineHeight="18"/></StackPanel>
+ </DockPanel></Border>
+</StackPanel>
+
+<StackPanel Name="Panel5" Visibility="Collapsed">
+ <DockPanel Margin="0,0,0,15">
+  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+   <Button Name="Presets" Content="Presets  ▾" Padding="12,8" Margin="0,0,6,0"/>
+   <Button Name="Import" Content="Import" Padding="12,8" Margin="0,0,6,0"/>
+   <Button Name="Export" Content="Export" Padding="12,8" Margin="0,0,6,0"/>
+   <Button Name="Revert" Content="↶" FontSize="18" Padding="10,5" ToolTip="Restore saved cards and rotation"/>
+  </StackPanel>
+  <StackPanel Orientation="Horizontal">
+   <Button Name="CardsTab" Content="Cards" Padding="15,8" Margin="0,0,5,0"/>
+   <Button Name="RotationTab" Content="Rotation" Padding="15,8"/>
+  </StackPanel>
+ </DockPanel>
+ <WrapPanel Name="PresetList" Visibility="Collapsed" Margin="0,0,0,12"/>
+ <StackPanel Name="Picks" Visibility="Collapsed">
+  <Border Style="{StaticResource Box}" BorderBrush="#2C514F"><StackPanel>
+   <DockPanel><Button Name="ClosePicks" DockPanel.Dock="Right" Content="Close" Padding="10,5" FontSize="12"/><TextBlock Text="Community presets" FontSize="18" FontWeight="SemiBold"/></DockPanel>
+   <TextBlock Text="Curated by Orbit  ·  Sample data only. Loading a draft keeps your sharing permissions." Style="{StaticResource Mute}" Margin="0,6,0,14"/>
+   <WrapPanel Name="PickButtons"/>
+   <TextBlock Name="PickAbout" Margin="0,8,0,4"/>
+   <TextBlock Name="PickAccess" Style="{StaticResource Mute}"/>
+   <Border Background="#0C1320" CornerRadius="10" Padding="16,12" Margin="0,13,0,14">
+    <DockPanel>
+     <Button Name="NextExample" DockPanel.Dock="Right" Padding="12,7" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="Next sample card"/>
+     <StackPanel><TextBlock Text="SAMPLE  ·  CODEX" Foreground="{StaticResource Mint}" FontSize="11" FontWeight="SemiBold"/>
+      <TextBlock Name="PickLineA" FontWeight="SemiBold" Margin="0,5,0,3"/><TextBlock Name="PickLineB" Style="{StaticResource Mute}"/></StackPanel>
+    </DockPanel>
+   </Border>
+   <WrapPanel><Button Name="UsePick" Content="Load draft" Background="{StaticResource Mint}" Foreground="#0C2023" Margin="0,0,8,0"/><Button Name="SavePick" Content="Export preset"/></WrapPanel>
+  </StackPanel></Border>
+ </StackPanel>
+ <Grid Name="CardsPane">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="0.44*" MinWidth="178"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <StackPanel>
+   <Border Style="{StaticResource Box}" Padding="11,13">
+    <StackPanel>
+     <DockPanel Margin="5,0,3,11">
+      <Button DockPanel.Dock="Right" Name="AddCard" Content="+ Add" Padding="10,5" Foreground="{StaticResource Mint}" Background="#203940" FontSize="13"/>
+      <TextBlock Name="CardCount" Style="{StaticResource Label}"/>
+     </DockPanel>
+     <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="CardRows"/></ScrollViewer>
+     <DockPanel Margin="3,12,3,4">
+      <Button Name="DeleteCard" DockPanel.Dock="Right" Content="Delete" Padding="9,6" FontSize="13" Foreground="#FFB2B4" Background="#372432"/>
+      <StackPanel Orientation="Horizontal"><Button Name="MoveUp" Content="↑" Padding="10,6" ToolTip="Move card up"/><Button Name="MoveDown" Content="↓" Padding="10,6" Margin="5,0,0,0" ToolTip="Move card down"/></StackPanel>
+     </DockPanel>
+    </StackPanel>
+   </Border>
+   <TextBlock Text="Drag cards to reorder. Orbit skips disabled cards and unavailable data." Style="{StaticResource Mute}" Margin="6,0" LineHeight="19"/>
+  </StackPanel>
+  <StackPanel Grid.Column="2">
+   <Border Style="{StaticResource Box}" BorderBrush="#314658" Padding="16,13" Margin="0,0,0,12">
+    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#1A3040" Offset="0"/><GradientStop Color="#191E35" Offset="1"/></LinearGradientBrush></Border.Background>
+    <StackPanel>
+      <DockPanel Margin="0,0,0,8"><Button Name="Sample" Padding="10,4" DockPanel.Dock="Right" FontSize="12" Background="#31425A" ToolTip="Cycle between Codex, ChatGPT and your current activity"/><TextBlock Text="DISCORD PREVIEW" Style="{StaticResource Label}" Foreground="{StaticResource Mint}"/></DockPanel>
+      <DockPanel><Image Name="DraftIcon" Width="68" Height="68" Margin="0,0,14,0"/>
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock Name="DraftApp" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock Name="DraftFirst" Margin="0,3,0,2" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Name="DraftSecond" Foreground="#BCD0E4" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+      </DockPanel>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Box}" Padding="16,14">
+    <StackPanel>
+     <DockPanel Margin="0,0,0,6"><CheckBox DockPanel.Dock="Right" Name="CardOn" AutomationProperties.Name="Enable card"/><TextBlock DockPanel.Dock="Right" Text="Enabled" Style="{StaticResource Mute}" Margin="0,0,8,0"/><TextBlock Text="Card name" FontWeight="SemiBold"/></DockPanel>
+     <DockPanel><Button DockPanel.Dock="Right" Name="Scope" Width="101" Padding="6,8" Margin="8,0,0,0" FontSize="13" ToolTip="Cycle between both apps, Codex and ChatGPT"/><TextBox Name="CardName" MaxLength="36" AutomationProperties.Name="Card name"/></DockPanel>
+     <TextBlock Text="First line" FontWeight="SemiBold" Margin="0,10,0,5"/>
+     <TextBox Name="LineA" MaxLength="128" AutomationProperties.Name="First line"/>
+     <TextBlock Text="Second line" FontWeight="SemiBold" Margin="0,10,0,5"/>
+     <TextBox Name="LineB" MaxLength="128" AutomationProperties.Name="Second line"/>
+     <DockPanel Margin="0,10,0,6">
+      <Button DockPanel.Dock="Left" Name="Insert" Content="+ Insert field" Foreground="{StaticResource Mint}" Background="#203940" Padding="10,6" FontSize="13"/>
+      <Button DockPanel.Dock="Left" Name="OfficialFields" Content="Profile ▾" Background="#253950" Padding="10,6" FontSize="13" Margin="6,0,0,0"/>
+      <TextBlock Name="InsertTarget" Style="{StaticResource Mute}" Margin="9,0,0,0"/>
+     </DockPanel>
+     <WrapPanel Name="FieldButtons" Visibility="Collapsed" Margin="0,4,0,6"/>
+     <DockPanel Margin="0,6,0,3"><TextBlock DockPanel.Dock="Right" Name="CardTime" Width="76" TextAlignment="Right" Foreground="{StaticResource Mint}" FontSize="13"/><TextBlock Text="Duration" Margin="0,0,10,0" DockPanel.Dock="Left"/><Slider Name="CardLength" Minimum="11" Maximum="120" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ToolTip="Move all the way left to use the default interval"/></DockPanel>
+    </StackPanel>
+   </Border>
+  </StackPanel>
+ </Grid>
+ <StackPanel Name="RotationPane" Visibility="Collapsed">
+  <Border Style="{StaticResource Box}" BorderBrush="#2C514F" Padding="16,14">
+   <StackPanel>
+    <DockPanel><TextBlock DockPanel.Dock="Right" Text="ALL PROFILES" Foreground="{StaticResource Mint}" FontSize="11" FontWeight="SemiBold"/><TextBlock Text="Codex activity" FontSize="17" FontWeight="SemiBold"/></DockPanel>
+    <UniformGrid Columns="3" Margin="0,12,0,9">
+     <Button Name="LiveChoice" Content="Live Activity" Padding="8,8" Margin="0,0,5,0"/>
+     <Button Name="BalanceChoice" Content="Balanced" Padding="8,8" Margin="0,0,5,0"/>
+     <Button Name="StatsChoice" Content="Statistics" Padding="8,8"/>
+    </UniformGrid>
+    <TextBlock Name="ActivityModeHelp" Style="{StaticResource Mute}" LineHeight="19"/>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Box}" Padding="16,13"><StackPanel>
+   <DockPanel><Button DockPanel.Dock="Right" Name="AddHistory" Content="+ Add token card" Padding="10,6" FontSize="13" Foreground="{StaticResource Mint}" Background="#203940"/><TextBlock Text="Codex history" FontSize="17" VerticalAlignment="Center" FontWeight="SemiBold"/></DockPanel>
+   <TextBlock Name="HistoryCardInfo" Style="{StaticResource Mute}" Margin="0,6,0,0" LineHeight="19"/>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}" Padding="16,13"><StackPanel>
+   <DockPanel><CheckBox DockPanel.Dock="Right" Name="ProfileStats" AutomationProperties.Name="Allow official profile stats" Margin="14,0,0,0"/><TextBlock Text="Official profile stats" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Mint}"/></DockPanel>
+   <TextBlock Text="Allow cards in all profiles to use your Work + Codex account. Only selected fields appear on Discord. Appearance privacy limits still apply." Style="{StaticResource Mute}" Margin="0,5,0,9" LineHeight="19"/>
+   <DockPanel><Button DockPanel.Dock="Left" Name="AddStats" Content="+ Add profile cards" Padding="10,6" FontSize="13" Foreground="{StaticResource Mint}" Background="#203940"/><TextBlock Name="ProfileRotationInfo" Style="{StaticResource Mute}" Margin="12,0,0,0" VerticalAlignment="Center"/></DockPanel>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <DockPanel><CheckBox DockPanel.Dock="Right" Name="HighlightsOn" AutomationProperties.Name="Smart highlights"/><TextBlock Text="Smart rotation 3.0" Foreground="{StaticResource Mint}" FontSize="17" FontWeight="SemiBold"/></DockPanel>
+   <TextBlock Text="Add highlights between your regular Codex cards. Set the minimum wait for each category. New records and recent unlocks can appear sooner. Profile categories apply across profiles." Style="{StaticResource Mute}" Margin="0,7,0,10"/>
+   <DockPanel><Button Name="Spacing" DockPanel.Dock="Right" Padding="10,5" FontSize="13"/><TextBlock Text="Show a highlight after" VerticalAlignment="Center"/></DockPanel>
+   <UniformGrid Columns="2" Name="HighlightRows" Margin="-3,8,-3,6"/>
+   <TextBlock Text="Local highlights   /   Default profile" FontSize="15" FontWeight="SemiBold" Margin="0,9,0,3"/>
+   <TextBlock Text="These cards share totals from this PC, including private sessions. Goal cards share token targets only." Style="{StaticResource Mute}"/>
+   <UniformGrid Name="LocalSwitches" Columns="2" Margin="0,6,0,8"/>
+   <TextBlock Name="HighlightHint" Style="{StaticResource Mute}"/>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Text="Card timing" FontSize="17" FontWeight="SemiBold"/>
+   <DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Rotate" AutomationProperties.Name="Rotate activity cards" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Rotate activity cards" FontWeight="SemiBold"/><TextBlock  Text="Turn rotation off to show only the first available card. A custom duration overrides the default interval." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></DockPanel>
+   <DockPanel Margin="0,12,0,0"><TextBlock Name="Seconds" DockPanel.Dock="Right" Width="65" TextAlignment="Right"/><TextBlock Text="Default interval" DockPanel.Dock="Left" Margin="0,0,16,0"/><Slider Name="Interval" Minimum="12" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/></DockPanel>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <DockPanel><CheckBox DockPanel.Dock="Right" Name="Smart" AutomationProperties.Name="Smart rotation"/><TextBlock Text="Action priority and idle rules" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Mint}"/></DockPanel>
+   <TextBlock Text="Enable timed idle rules and the Balanced activity lead. Live Activity follows Codex independently." Style="{StaticResource Mute}" LineHeight="20" Margin="0,7,0,6"/>
+   <StackPanel Name="Timing">
+   <DockPanel Name="LeadRow" Margin="0,14,0,7"><TextBlock DockPanel.Dock="Right" Name="LeadSecondsLabel" Foreground="{StaticResource Mint}" Width="94" TextAlignment="Right"/><TextBlock DockPanel.Dock="Left" Width="140" Text="Action priority"/><Slider Name="LeadSeconds" AutomationProperties.Name="Action priority" Minimum="5" Maximum="30" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"/></DockPanel>
+<DockPanel Margin="0,14,0,7"><TextBlock DockPanel.Dock="Right" Name="IdleMinutesLabel" Foreground="{StaticResource Mint}" Width="94" TextAlignment="Right"/><TextBlock DockPanel.Dock="Left" Width="140" Text="Show idle after"/><Slider Name="IdleMinutes" AutomationProperties.Name="Show idle after" Minimum="0" Maximum="60" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"/></DockPanel>
+<DockPanel Margin="0,14,0,7"><TextBlock DockPanel.Dock="Right" Name="HideMinutesLabel" Foreground="{StaticResource Mint}" Width="94" TextAlignment="Right"/><TextBlock DockPanel.Dock="Left" Width="140" Text="Hide activity after"/><Slider Name="HideMinutes" AutomationProperties.Name="Hide activity after" Minimum="0" Maximum="180" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"/></DockPanel>
+
+   </StackPanel>
+   <TextBlock Text="Idle time starts when the app is in the background with no active task. Both timers count from that moment. Background and idle settings under System take priority." Style="{StaticResource Mute}" LineHeight="20" Margin="0,13,0,0"/>
+  </StackPanel></Border>
+ </StackPanel>
+</StackPanel>
+
+     <StackPanel Name="Panel0">
+      <Border Style="{StaticResource Box}" Padding="18,12" BorderBrush="#334C65">
+       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#122E35"/><GradientStop Color="#17223C" Offset=".72"/><GradientStop Color="#20203A" Offset="1"/></LinearGradientBrush></Border.Background>
+       <StackPanel>
+        <DockPanel Margin="0,0,0,6"><TextBlock Name="Position" DockPanel.Dock="Right" Style="{StaticResource Mute}"/><TextBlock Text="DISCORD PREVIEW" Foreground="{StaticResource Mint}" Style="{StaticResource Label}"/></DockPanel>
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+         <Border CornerRadius="17" Width="90" Height="90" Background="#0C1320"><Image Name="Hero" Width="84" Height="84"/></Border>
+         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="22,0,0,0">
+          <TextBlock Name="AppName" FontSize="21" FontWeight="SemiBold"/>
+          <TextBlock Name="Details" FontSize="16" Margin="0,5,0,3" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+          <TextBlock Name="State" Foreground="#C3D0EA" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+          <TextBlock Name="Timer" Foreground="{StaticResource Mint}" FontFamily="Consolas" Margin="0,9,0,0"/>
+         </StackPanel>
+        </Grid>
+        <Grid Margin="0,10,0,0"><Border Background="#2D4056" Height="3" CornerRadius="1.5"/><Border Name="Progress" Background="{StaticResource Mint}" Height="3" CornerRadius="1.5" HorizontalAlignment="Left"/></Grid>
+        <DockPanel Margin="0,9,0,0">
+         <Button Name="ShowHistory" Content="History  ▾" DockPanel.Dock="Right" Padding="10,5" Margin="10,0,0,0" FontSize="12" Background="#26354D"/>
+         <TextBlock Name="SyncStatus" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="12" ToolTip="In sync means Discord acknowledged the current activity. Other clients can display it later."/>
+         <TextBlock Name="ActivityNow" Foreground="#C3D0E3" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" FontSize="13"/>
+        </DockPanel>
+        <StackPanel Name="EventPanel" Visibility="Collapsed">
+         <Border Height="1" Background="#33415B" Margin="0,11,0,12"/>
+         <UniformGrid Columns="2">
+          <StackPanel><TextBlock Text="LOCAL PREVIEW" Style="{StaticResource Label}"/><TextBlock Name="LocalDetails" Margin="0,3,0,0" FontSize="13" Foreground="{StaticResource Mint}"/></StackPanel>
+          <StackPanel><TextBlock Text="DISCORD ACKNOWLEDGED" Style="{StaticResource Label}"/><TextBlock Name="SyncDetails" Margin="0,3,0,0" FontSize="13"/></StackPanel>
+         </UniformGrid>
+         <TextBlock Text="RECENT CODEX EVENTS   /   LOCAL TIME" Style="{StaticResource Label}" Margin="0,14,0,6"/>
+         <TextBlock Name="RecentEvents" FontFamily="Consolas" LineHeight="20" FontSize="13"/>
+         <TextBlock Text="Up to 8 events from this session. Inferred thinking uses the desktop busy indicator. Discord may display changes later." Style="{StaticResource Mute}" Margin="0,9,0,0" FontSize="12"/>
+        </StackPanel>
+
+       </StackPanel>
+      </Border>
+<UniformGrid Columns="4" Name="LiveStats" Margin="-4,0,-4,12"/>
+<Border Style="{StaticResource Box}" Padding="16,12" Margin="0,0,0,12">
+ <StackPanel>
+  <DockPanel><Button Name="More" Content="Token analytics  ›" DockPanel.Dock="Right" FontSize="12" Padding="10,5"/><TextBlock Text="Last 60 minutes" FontWeight="SemiBold" FontSize="16"/><TextBlock Name="LiveRate" Style="{StaticResource Mute}" Margin="12,0,0,0"/></DockPanel>
+  <UniformGrid Name="PulseChart" Height="70" Margin="0,6,0,4" Rows="1"/>
+  <DockPanel><TextBlock DockPanel.Dock="Right" Text="Now" Style="{StaticResource Mute}"/><TextBlock Name="LiveNote" Style="{StaticResource Mute}"/></DockPanel>
+ </StackPanel>
+</Border>
+<UniformGrid Columns="2" Margin="-5,0,-5,0">
+<Border Style="{StaticResource Box}" Padding="14,11" Margin="5,0,5,12"><StackPanel>
+<DockPanel><TextBlock Text="DESKTOP" Style="{StaticResource Label}"/><TextBlock Name="Mode" TextAlignment="Right" Foreground="#6BE7C7" FontSize="12"/></DockPanel>
+<TextBlock Name="ModelNow" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Margin="0,8,0,3"/>
+<TextBlock Name="ProjectNow" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Style="{StaticResource Mute}"/>
+</StackPanel></Border>
+<Border Style="{StaticResource Box}" Padding="14,11" Margin="5,0,5,12"><StackPanel>
+<DockPanel><Button Name="LiveGoals" DockPanel.Dock="Right" Content="Goals  ›" Padding="8,3" FontSize="12"/><TextBlock Name="LiveStreak" Foreground="#FFCC88" FontWeight="SemiBold"/></DockPanel>
+<TextBlock Name="LiveAward" Margin="0,3,0,3" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" FontSize="13"/>
+<TextBlock Name="LiveBest" Style="{StaticResource Mute}" FontSize="12"/>
+<Grid Height="4" Background="#2C3951" Margin="0,6,0,0"><Border Name="BestFill" Background="#9FAFFF" RenderTransformOrigin="0,0.5"/></Grid>
+</StackPanel></Border></UniformGrid>
+      <Border Name="ConnectHint" CornerRadius="12" Background="#1B263C" Padding="15,12"><DockPanel>
+       <Button DockPanel.Dock="Right" Name="Connect" Content="Discord settings" Padding="13,8" Margin="16,0,0,0"/>
+       <TextBlock Name="Hint" Text="Activity sharing is off." Foreground="#C6D9F9" FontSize="13"/>
+      </DockPanel></Border>
+     </StackPanel>
+     <StackPanel Name="Panel1" Visibility="Collapsed">
+ <DockPanel Margin="0,0,0,14">
+  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Name="ReportRange" Padding="9,8" Margin="0,0,7,0"/><Button Name="AccountRefresh" Content="Refresh" Padding="9,8" Margin="0,0,7,0"/><Button Name="ExportData" Content="Export CSV" Padding="7,8"/></StackPanel>
+  <StackPanel Orientation="Horizontal"><Button Name="OverviewTab" Content="Overview" Padding="7,8" Margin="0,0,6,0"/><Button Name="TokensTab" Content="Tokens" Padding="9,8" Margin="0,0,6,0"/><Button Name="AccountTab" Content="Profile" Padding="9,8" Margin="0,0,6,0"/><Button Name="DetailsTab" Content="Sessions" Padding="9,8"/></StackPanel>
+ </DockPanel>
+ <StackPanel Name="AccountView" Visibility="Collapsed">
+  <DockPanel Margin="0,0,0,10">
+   <TextBlock Name="AccountSync" DockPanel.Dock="Right" Style="{StaticResource Mute}" VerticalAlignment="Center"/>
+   <TextBlock Text="Work + Codex" FontWeight="SemiBold" FontSize="16"/>
+  </DockPanel>
+  <UniformGrid Name="AccountRuns" Columns="3" Margin="-4,0,-4,9"/>
+  <UniformGrid Name="AccountTotals" Columns="2" Margin="-4,0,-4,12"/>
+  <TextBlock Name="AccountHint" Style="{StaticResource Mute}" Margin="0,0,0,12"/>
+  <StackPanel Name="AccountHistory">
+   <Border Style="{StaticResource Box}" Padding="16,12" Margin="0,0,0,12">
+    <StackPanel>
+     <DockPanel><Button Name="AccountMonth" DockPanel.Dock="Right" Padding="10,6" FontSize="12" Background="#253950"/><TextBlock Text="Daily tokens" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+     <TextBlock Name="AccountDayInfo" Style="{StaticResource Mute}" Margin="0,4,0,6"/>
+     <UniformGrid Name="AccountDays" Rows="1" Height="91"/>
+     <DockPanel Margin="0,6,0,0"><TextBlock Name="AccountEnd" DockPanel.Dock="Right" Style="{StaticResource Label}"/><TextBlock Name="AccountStart" Style="{StaticResource Label}"/></DockPanel>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Box}" Padding="16,12" Margin="0,0,0,12">
+    <StackPanel>
+     <DockPanel><TextBlock Name="AccountCoverage" DockPanel.Dock="Right" Style="{StaticResource Label}" VerticalAlignment="Center"/><TextBlock Text="Monthly tokens" FontSize="16" FontWeight="SemiBold"/></DockPanel>
+     <UniformGrid Name="AccountMonths" Rows="1" Height="70" Margin="0,8,0,0"/>
+     <DockPanel Margin="0,5,0,0"><TextBlock Name="MonthEnd" DockPanel.Dock="Right" Style="{StaticResource Label}"/><TextBlock Name="MonthStart" Style="{StaticResource Label}"/></DockPanel>
+     <TextBlock Style="{StaticResource Mute}" Margin="0,7,0,0" Text="Select a month to inspect its days. Dashes mark missing readings."/>
+    </StackPanel>
+   </Border>
+  </StackPanel>
+  <TextBlock Style="{StaticResource Mute}" Text="Profile data comes from the signed-in Codex account. Control sharing under Presence editor → Rotation. Export CSV saves only the daily profile totals." Margin="0,0,0,12"/>
+ </StackPanel>
+ <StackPanel Name="TokenView" Visibility="Collapsed">
+    <TextBlock Name="TokenStatus" Style="{StaticResource Mute}" Margin="0,0,0,10"/>
+    <UniformGrid Columns="4" Name="Breakdown" Margin="-4,0,-4,8"/>
+    <TextBlock Name="PartsNote" Text="Cached input and reasoning are subsets. The total follows Codex’s own counter." Style="{StaticResource Mute}" Margin="0,0,0,10"/>
+    <Border Style="{StaticResource Box}" Padding="15,12"><StackPanel>
+     <DockPanel><TextBlock Name="MapPeak" Style="{StaticResource Mute}" DockPanel.Dock="Right"/><TextBlock Text="Tokens by weekday and hour" FontSize="16" FontWeight="SemiBold"/></DockPanel>
+     <UniformGrid Name="HourCells" Columns="25" Rows="8" Height="148" Margin="0,6,0,0"/>
+    </StackPanel></Border>
+    <UniformGrid Name="CurrentTrends" Columns="4" Margin="-4,0,-4,6"/>
+    <TextBlock Text="Current periods vs matching dates. Month-end estimate uses completed days. Hover for details." Style="{StaticResource Mute}" Margin="0,0,0,12"/>
+    <UniformGrid Columns="2" Margin="-5,0,-5,0">
+     <Border Style="{StaticResource Box}" Padding="14" Margin="5,0,5,12"><StackPanel Name="TokenModels"/></Border>
+     <Border Style="{StaticResource Box}" Padding="14" Margin="5,0,5,12"><StackPanel Name="TokenProjects"/></Border>
+    </UniformGrid>
+    <Border Style="{StaticResource Box}"><StackPanel Name="TopChats"/></Border>
+    <TextBlock Text="Sessions are identified by their start time. Models use turn data or the session model. Projects use assigned names or folder names. Matching labels are grouped." Style="{StaticResource Mute}" Margin="0,0,0,12"/>
+ </StackPanel>
+ <StackPanel Name="Dash">
+  <UniformGrid Columns="4" Margin="-4,0,-4,12" Name="ReportMetrics"/>
+  <TextBlock Name="ReportDay" Foreground="#C3D0E3" FontSize="12" Margin="0,0,0,5" TextWrapping="Wrap"/>
+  <TextBlock Name="TrackingSince" TextWrapping="Wrap" Foreground="#B7CCFF" FontSize="12" Margin="0,0,0,6" LineHeight="17"/>
+  <DockPanel Margin="0,0,0,10"><Button Name="MoreInsights" DockPanel.Dock="Right" Content="Insights  ›" Padding="10,5" Margin="9,0,0,0" FontSize="12" Background="#253950"/><TextBlock Name="AccountSource" Style="{StaticResource Mute}" VerticalAlignment="Center"/></DockPanel>
+  <Border Style="{StaticResource Box}" Padding="16,13" Margin="0,0,0,12">
+   <StackPanel>
+    <DockPanel><Button Name="ChartKind" Padding="10,6" FontSize="12" DockPanel.Dock="Right" Background="#253950"/><TextBlock Name="Peak" DockPanel.Dock="Right" Style="{StaticResource Mute}" Margin="6,0,12,0"/><TextBlock Name="PlotTitle" FontSize="16" FontWeight="SemiBold"/></DockPanel>
+    <Grid Margin="0,10,0,0" Height="91"><Border VerticalAlignment="Center" Height="1" Background="#243146"/><Border VerticalAlignment="Bottom" Height="1" Background="#354155"/><UniformGrid Name="Plot" Rows="1"/></Grid>
+    <DockPanel Margin="0,6,0,0"><TextBlock Name="PlotEnd" DockPanel.Dock="Right" Style="{StaticResource Label}"/><TextBlock Name="PlotStart" Style="{StaticResource Label}"/></DockPanel>
+    <TextBlock Name="PlotHint" Style="{StaticResource Mute}" Margin="0,7,0,0"/>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Box}" Padding="16,13" Margin="0,0,0,12">
+   <StackPanel>
+    <DockPanel Margin="0,0,0,9"><StackPanel Orientation="Horizontal" DockPanel.Dock="Right"><TextBlock Text="Less" Style="{StaticResource Label}" Margin="0,0,4,0"/><StackPanel Name="HeatLegend" Orientation="Horizontal"/><TextBlock Text="More" Style="{StaticResource Label}" Margin="4,0,0,0"/></StackPanel>
+    <TextBlock Text="Session starts  ·  52 weeks" FontWeight="SemiBold" FontSize="15"/></DockPanel>
+    <DockPanel><UniformGrid Rows="7" Columns="1" Width="30" Margin="0,15,4,0"><TextBlock Text="Mon" Style="{StaticResource Label}" FontSize="10"/><Border/><TextBlock Text="Wed" Style="{StaticResource Label}" FontSize="10"/><Border/><TextBlock Text="Fri" Style="{StaticResource Label}" FontSize="10"/><Border/><Border/></UniformGrid>
+     <StackPanel><UniformGrid Rows="1" Name="HeatMonths" Height="15"/><UniformGrid Rows="7" Columns="52" Name="Heat" Height="91"/></StackPanel>
+    </DockPanel>
+   </StackPanel>
+  </Border>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Style="{StaticResource Box}" Padding="16,14"><StackPanel><TextBlock Text="Models by session" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,6"/><StackPanel Name="ModelRanks"/></StackPanel></Border>
+   <Border Grid.Column="2" Style="{StaticResource Box}" Padding="16,14"><StackPanel><TextBlock Text="Projects by session" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,6"/><StackPanel Name="ProjectRanks"/></StackPanel></Border>
+  </Grid>
+  <Border Style="{StaticResource Box}" Padding="16,13"><StackPanel>
+   <DockPanel><TextBlock Name="RunTotal" DockPanel.Dock="Right" Style="{StaticResource Mute}"/><TextBlock Text="Active periods" FontWeight="SemiBold" FontSize="15"/></DockPanel>
+   <TextBlock Name="RunStats" Margin="0,8,0,0"/>
+   <TextBlock Text="A new session, five quiet minutes or midnight starts a new period. Restored time has no period breakdown and is excluded from averages." Style="{StaticResource Mute}" Margin="0,6,0,0"/>
+  </StackPanel></Border>
+  <TextBlock Name="SourceInfo" Style="{StaticResource Mute}" Margin="0,0,0,14" LineHeight="19"/>
+ </StackPanel>
+ <StackPanel Name="AnalyticsDetail" Visibility="Collapsed"><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="All time" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Profile tokens" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="HistTokens" Foreground="#67E8CE" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Local tokens" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="HistLocalTokens" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Main sessions" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="HistSessions" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Started today" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="HistToday" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Working folders" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="Folders" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><TextBlock Name="HistSource" Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></Border><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Selected Codex session" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Total tokens" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="CurrentTotal" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Input" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="Input" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Cached input" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="Cache" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Output" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="Output" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Reasoning tokens" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="Reason" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><TextBlock  Text="Input includes cached tokens. Output includes reasoning tokens. A dash means the value is unavailable. Token counts are only available for Codex." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></Border><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Active time" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Total active time" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="Tracked" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="ChatGPT" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="ChatTracked" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Codex" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="CodeTracked" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><TextBlock Name="TrackingBreakdown" Style="{StaticResource Mute}" Margin="0,8,0,4" LineHeight="19"/><TextBlock  Text="Orbit counts time while the desktop app is in the foreground or generating a response. Paused time is excluded." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></Border></StackPanel>
+</StackPanel>
+<StackPanel Name="Panel10" Visibility="Collapsed">
+ <DockPanel Margin="0,0,0,14">
+  <Button Name="ProgressSync" DockPanel.Dock="Right" Content="Refresh" Padding="10,8" FontSize="13"/>
+  <StackPanel Orientation="Horizontal">
+   <Button Name="BadgeTab" Content="Achievements" Padding="12,8" Margin="0,0,6,0"/>
+   <Button Name="TrendsTab" Content="Insights" Padding="12,8" Margin="0,0,6,0"/>
+   <Button Name="RecapTab" Content="Orbit Recap" Padding="10,8"/>
+   <Button Name="GoalsTab" Content="Goals" Padding="10,8" Margin="6,0,6,0"/>
+   <Button Name="WrappedTab" Content="Wrapped" Padding="10,8"/>
+  </StackPanel>
+ </DockPanel>
+ <StackPanel Name="BadgeView">
+  <Border Style="{StaticResource Box}" Background="#142939" Padding="16,12" Margin="0,0,0,8"><DockPanel>
+   <Image Name="GoalArt" Width="78" Height="78" DockPanel.Dock="Right" Margin="10,0,0,0"/>
+   <StackPanel>
+    <DockPanel><TextBlock Name="GoalPercent" DockPanel.Dock="Right" Foreground="#63E8CB" FontWeight="SemiBold"/><TextBlock Name="GoalTitle" FontSize="17" FontWeight="SemiBold"/></DockPanel>
+    <Grid Name="GoalRail" Height="5" Margin="0,10,0,8" Background="#263F53"><Border Name="GoalBar" Background="#61DDBF" CornerRadius="2" HorizontalAlignment="Left"/></Grid>
+    <TextBlock Name="GoalNote" Style="{StaticResource Mute}"/>
+   </StackPanel>
+  </DockPanel></Border>
+  <DockPanel Margin="1,6,1,6"><TextBlock Name="BadgeCount" DockPanel.Dock="Right" Style="{StaticResource Mute}"/><TextBlock Text="Your collection" FontSize="16" FontWeight="SemiBold"/></DockPanel>
+  <UniformGrid Name="Badges" Columns="2" Margin="-4,0,-4,8"/>
+  <TextBlock Text="Based on available profile history, local session starts and measured hours. Hover for the first known date. Night Owl stays private." Style="{StaticResource Mute}" Margin="0,2,0,12"/>
+ </StackPanel>
+ <StackPanel Name="TrendsView" Visibility="Collapsed">
+  <Border Style="{StaticResource Box}" Padding="15,12" Margin="0,0,0,12">
+   <StackPanel>
+    <DockPanel><Button Name="ApplyDates" Content="Apply" DockPanel.Dock="Right" Padding="10,7" FontSize="13"/><WrapPanel>
+     <TextBox Name="RangeFrom" Width="120" MinWidth="0" Margin="0,0,8,0" MaxLength="10" AutomationProperties.Name="Start date YYYY-MM-DD"/>
+     <TextBox Name="RangeUntil" Width="120" MinWidth="0" Margin="0,0,8,0" MaxLength="10" AutomationProperties.Name="End date YYYY-MM-DD"/>
+     <Button Name="RangeQuick" Content="Ranges  ▾" Padding="10,7" FontSize="13"/>
+    </WrapPanel></DockPanel>
+    <TextBlock Name="RangeHelp" Style="{StaticResource Mute}" Margin="0,6,0,10"/>
+    <UniformGrid Name="RangeTotals" Columns="3" Margin="-4,0,-4,0"/>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Box}" Padding="16,12" Margin="0,0,0,12">
+   <StackPanel>
+    <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+     <Button Name="HeatBack" Padding="10,4" Content="‹"/><TextBlock Name="HeatYear" Margin="9,0" VerticalAlignment="Center"/><Button Name="HeatNext" Padding="10,4" Content="›"/>
+    </StackPanel><TextBlock Text="Profile tokens" FontSize="16" FontWeight="SemiBold"/></DockPanel>
+    <Grid Name="TokenMonths" Margin="0,6,0,0" Height="16"/>
+    <UniformGrid Name="TokenHeat" Rows="7" Height="89"/>
+    <TextBlock Name="HeatHint" Style="{StaticResource Mute}" Margin="0,6,0,0"/>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Box}" Padding="16,12" Margin="0,0,0,12"><StackPanel>
+   <TextBlock Name="CompareLabel" FontSize="16" FontWeight="SemiBold"/>
+   <StackPanel Name="CompareRows" Margin="0,5,0,4"/>
+   <TextBlock Text="Reported token totals for matching calendar periods. Hover for dates and coverage. Missing data or a zero baseline leaves the percentage blank." Style="{StaticResource Mute}"/>
+  </StackPanel></Border>
+  <TextBlock Name="Records" Style="{StaticResource Mute}" Margin="0,0,0,12"/>
+ </StackPanel>
+ <StackPanel Name="RecapView" Visibility="Collapsed">
+  <DockPanel Margin="0,0,0,12">
+   <Button DockPanel.Dock="Right" Name="ExportRecap" Content="Save PNG" Padding="14,8" Background="#61DDBF" Foreground="#0D1924"/>
+   <WrapPanel>
+    <Button Name="PeriodKind" Content="Weekly ▾" Margin="0,0,8,0" Padding="12,8"/>
+    <Button Name="PrevPeriod" Content="‹" Padding="10,7"/>
+    <TextBlock Name="RecapDate" FontSize="13" FontWeight="SemiBold" Margin="9,0" VerticalAlignment="Center"/>
+    <Button Name="NextPeriod" Content="›" Padding="10,7"/>
+   </WrapPanel>
+  </DockPanel>
+  <Image Name="RecapImage" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="480"/>
+  <TextBlock Name="RecapNote" Style="{StaticResource Mute}" Margin="0,10,0,12"/>
+ </StackPanel>
+ <StackPanel Name="GoalsView" Visibility="Collapsed">
+   <DockPanel Margin="0,0,0,9"><TextBlock Name="GoalsPrivacy" DockPanel.Dock="Right" Foreground="{StaticResource Mint}"/><TextBlock Text="Orbit Goals" FontSize="18" FontWeight="SemiBold"/></DockPanel>
+   <StackPanel Name="GoalsList"/>
+   <TextBlock Name="GoalsInfo" Style="{StaticResource Mute}" Margin="0,0,0,9"/>
+ </StackPanel>
+ <StackPanel Name="WrappedView" Visibility="Collapsed">
+   <DockPanel Margin="0,0,0,10">
+    <Button Name="WrappedSave" Content="Save PNG" Background="#61DDBF" Foreground="#0D1924" Padding="14,8" DockPanel.Dock="Right"/>
+    <WrapPanel><Button Name="WrapProfile" Content="Profile" Padding="9,8" Margin="0,0,4,0"/><Button Name="WrapLocal" Content="Local" Padding="9,8" Margin="0,0,12,0"/><Button Name="WrappedYear" Padding="10,8" Margin="0,0,7,0"/><Button Name="WrappedStyle" Padding="10,8" Margin="0,0,12,0"/>
+     <StackPanel Name="WrappedProject" Orientation="Horizontal" Visibility="Collapsed"><CheckBox Name="WrappedNames" AutomationProperties.Name="Include project name"/><TextBlock Text="Project" FontSize="13" Margin="6,0,0,0"/></StackPanel>
+    </WrapPanel>
+   </DockPanel>
+   <Image Name="WrappedImage" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="440"/>
+   <TextBlock Name="WrappedNote" Style="{StaticResource Mute}" Margin="0,10,0,8"/>
+ </StackPanel>
+ <TextBlock Name="ProgressStatus" Style="{StaticResource Mute}" Margin="0,0,0,16"/>
+</StackPanel>
+<StackPanel Name="Panel9" Visibility="Collapsed">
+ <WrapPanel Margin="0,0,0,13">
+  <Button Name="ShieldTab" Content="Protection" Padding="12,8" Margin="0,0,6,0"/>
+  <Button Name="PoliciesTab" Content="Projects" Padding="12,8" Margin="0,0,6,0"/>
+  <Button Name="DataTab" Content="Local data" Padding="12,8"/>
+ </WrapPanel>
+ <StackPanel Name="Shield">
+  <Border Style="{StaticResource Box}" Padding="18,16" Background="#142830" BorderBrush="#2A5153">
+   <StackPanel>
+    <DockPanel><TextBlock DockPanel.Dock="Right" Name="SentTime" FontSize="12" Foreground="{StaticResource Mint}"/><TextBlock Text="Last confirmed Discord activity" FontWeight="SemiBold" FontSize="16"/></DockPanel>
+    <TextBlock Name="SentStatus" Style="{StaticResource Mute}" Margin="0,5,0,8"/>
+    <StackPanel Name="SentContent">
+     <Border Background="#101B26" CornerRadius="10" Padding="12,10"><StackPanel>
+      <TextBlock Name="SentFirst" FontWeight="SemiBold"/><TextBlock Name="SentSecond" Margin="0,3" Foreground="#C5D3E5"/>
+      <TextBlock Name="SentClock" FontSize="12" Foreground="{StaticResource Mint}"/>
+     </StackPanel></Border>
+     <TextBlock Name="SentAsset" FontSize="12" Foreground="#A7BBCD" Margin="0,8,0,0"/>
+    </StackPanel>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Box}" Padding="18,15">
+   <StackPanel>
+    <DockPanel><CheckBox DockPanel.Dock="Right" Name="Streamer" AutomationProperties.Name="Streamer mode"/><TextBlock Text="Streamer mode" FontSize="16" FontWeight="SemiBold"/></DockPanel>
+    <TextBlock Text="Hide your Discord activity and stop local time tracking until you switch this off. Save to apply." Style="{StaticResource Mute}" LineHeight="19" Margin="0,5,0,13"/>
+    <DockPanel><CheckBox DockPanel.Dock="Right" Name="AutoStream" AutomationProperties.Name="Automatic streamer mode"/><TextBlock Text="Automatically hide when OBS or Streamlabs is open" FontWeight="SemiBold"/></DockPanel>
+    <TextBlock Name="StreamHint" Style="{StaticResource Mute}" Margin="0,5,0,0"/>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Box}" Padding="18,15"><StackPanel>
+    <DockPanel><TextBlock Name="PauseInfo" DockPanel.Dock="Right" Foreground="{StaticResource Mint}" FontSize="13"/><TextBlock Text="Pause now" FontSize="16" FontWeight="SemiBold"/></DockPanel>
+    <WrapPanel Margin="0,11,0,0"><Button Name="Pause15" Content="15 min" Padding="14,8" Margin="0,0,6,0"/><Button Name="Pause30" Content="30 min" Padding="14,8" Margin="0,0,6,0"/><Button Name="Pause60" Content="1 hour" Padding="14,8" Margin="0,0,6,0"/><Button Name="PauseNow" Padding="14,8"/></WrapPanel>
+  </StackPanel></Border>
+ </StackPanel>
+ <StackPanel Name="Policies" Visibility="Collapsed">
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Text="Codex project rules" FontSize="16" FontWeight="SemiBold"/>
+   <TextBlock Text="Enter an exact project or folder name, or a full path to include subfolders. Blocks take priority over aliases and manual profiles." Style="{StaticResource Mute}" LineHeight="20" Margin="0,6,0,12"/>
+   <DockPanel><Button Name="UseProject" DockPanel.Dock="Right" Content="Use current" Padding="10,7" Margin="8,0,0,0"/><TextBox Name="PolicyTarget" MaxLength="512" AutomationProperties.Name="Project or folder"/></DockPanel>
+   <DockPanel Margin="0,9,0,10"><Button Name="PolicyType" DockPanel.Dock="Left" Width="120" Padding="8,8"/><Button Name="AddPolicy" DockPanel.Dock="Right" Padding="12,8" Content="Add rule" Foreground="{StaticResource Mint}" Background="#203940"/><TextBox Name="PolicyAlias" Margin="8,0" MaxLength="48" AutomationProperties.Name="Public alias"/><TextBlock Name="BlockHint" Text="Hide presence" Margin="10,0" Style="{StaticResource Mute}"/></DockPanel>
+   <TextBlock Text="Add the rule, then click Save. A default or profile alias takes precedence over a project alias. Hidden project names stay hidden." Style="{StaticResource Mute}" LineHeight="19"/>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Name="PolicyCount" FontWeight="SemiBold" Margin="0,0,0,9"/><StackPanel Name="PolicyRows"/>
+   <TextBlock Text="Rules rely on the project detected by Codex. Detection can lag after switching chats. Pause before sensitive work. Totals can still include private sessions." Style="{StaticResource Mute}" LineHeight="19" Margin="0,10,0,0"/>
+  </StackPanel></Border>
+ </StackPanel>
+ <StackPanel Name="DataControls" Visibility="Collapsed">
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Text="Local analytics" FontSize="17" FontWeight="SemiBold"/>
+   <TextBlock Name="DataScope" Margin="0,8,0,8"/>
+   <TextBlock Text="Orbit saves daily token increases, active time and period lengths. Project timers use a digest of the project name. Your names, aliases and rule paths stay in local settings. CSV exports contain daily numbers only." Style="{StaticResource Mute}" LineHeight="20"/>
+   <WrapPanel Margin="0,16,0,0"><Button Name="PrivacyExport" Content="Export CSV" Margin="0,0,8,0"/><Button Name="LocalFolder" Content="Open data folder"/></WrapPanel>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Text="Reset Orbit statistics" FontWeight="SemiBold" FontSize="16"/>
+   <TextBlock Text="Erase Orbit’s daily measurements, token baseline and tracked time since setup. Codex sessions, lifetime usage, profiles, settings and hooks are preserved. Export first if you need a copy." Style="{StaticResource Mute}" Margin="0,7,0,14" LineHeight="20"/>
+   <Button Name="EraseStats" Content="Reset statistics…" HorizontalAlignment="Left" Background="#452634" Foreground="#FFB2B4"/>
+  </StackPanel></Border>
+ </StackPanel>
+</StackPanel>
+<StackPanel Name="Panel2" Visibility="Collapsed"><TextBlock Name="ProfilePrivacy" Style="{StaticResource Mute}" Margin="0,0,0,12"/><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Profile details" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Model" AutomationProperties.Name="Show model and reasoning level" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show model and reasoning level" FontWeight="SemiBold"/></StackPanel></DockPanel><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="DetailedActivity" AutomationProperties.Name="Show detailed Codex activity" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show detailed Codex activity" FontWeight="SemiBold"/><TextBlock Text="Show actions such as editing, testing and debugging. Orbit checks command prefixes locally and shares only the activity label." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></DockPanel><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Project" AutomationProperties.Name="Show Codex project" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show Codex project" FontWeight="SemiBold"/><TextBlock  Text="Show the project or working folder name. Orbit hides automatically generated chat folder names." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></DockPanel><TextBlock Text="Public alias for all projects (optional)" Style="{StaticResource Mute}" Margin="0,8,0,6"/><TextBox Name="Alias" MaxLength="48" Margin="0,0,0,6"/><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="TimeOn" AutomationProperties.Name="Show elapsed time" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show elapsed time" FontWeight="SemiBold"/></StackPanel></DockPanel></StackPanel></Border><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Shared statistics" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Tokens" AutomationProperties.Name="Show session, daily and lifetime token counts" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show session, daily and lifetime token counts" FontWeight="SemiBold"/></StackPanel></DockPanel><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Totals" AutomationProperties.Name="Show tracked time, lifetime totals and today’s sessions" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show tracked time, lifetime totals and today’s sessions" FontWeight="SemiBold"/></StackPanel></DockPanel></StackPanel></Border><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Status artwork" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Art" AutomationProperties.Name="Show status artwork" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show status artwork" FontWeight="SemiBold"/></StackPanel></DockPanel><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Animate" AutomationProperties.Name="Play animations" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Play animations" FontWeight="SemiBold"/><TextBlock  Text="Orbit uses 189 animations in nine packs hosted on GitHub Pages. Turn off animations to use the static Discord images. Playback depends on the viewer’s Discord settings." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></DockPanel><TextBlock Text="Global GIF folder · Leave blank for all nine built-in packs" Style="{StaticResource Mute}" Margin="0,8,0,6"/><TextBox Name="ArtUrl" MaxLength="220" Margin="0,0,0,6"/><Button Name="Assets" Content="Open artwork folder" HorizontalAlignment="Left" Margin="0,7,10,3"/></StackPanel></Border></StackPanel><StackPanel Name="Panel3" Visibility="Collapsed"><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Connect to Discord" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><TextBlock Name="ConnectionInfo" Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Connection" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="DiscordStatus" FontWeight="SemiBold" HorizontalAlignment="Right" TextWrapping="Wrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Status artwork" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="DiscordArtwork" FontWeight="SemiBold" HorizontalAlignment="Right" TextWrapping="Wrap"/></Grid><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Share" AutomationProperties.Name="Share activity on Discord" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Share activity on Discord" FontWeight="SemiBold"/><TextBlock  Text="Keep Discord Desktop running. Click Save to apply your changes." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></DockPanel></StackPanel></Border><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Privacy" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><TextBlock  Text="Orbit shares the two preview lines, the image reference and an optional timestamp. Chat messages, file paths and commands stay on your device." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/><TextBlock  Text="Discord controls visibility, the app name and the icon. Pausing Orbit clears its activity and leaves other presence apps running." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/><Button Name="Privacy" Content="Discord activity sharing  ↗" HorizontalAlignment="Left" Margin="0,7,10,3"/></StackPanel></Border></StackPanel><StackPanel Name="Panel4" Visibility="Collapsed">
+ <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+  <Button Name="GeneralTab" Content="General" Padding="13,8" Margin="0,0,6,0"/>
+  <Button Name="UpdatesTab" Content="Updates" Padding="13,8" Margin="0,0,6,0"/>
+  <Button Name="ChangeTab" Content="Changelog" Padding="13,8"/>
+ </StackPanel>
+ <StackPanel Name="UpdateView" Visibility="Collapsed">
+  <Border Style="{StaticResource Box}" BorderBrush="#2C514F"><StackPanel>
+   <DockPanel><TextBlock Text="PUBLIC BETA   /   01" DockPanel.Dock="Right" Foreground="{StaticResource Mint}" FontSize="11" FontWeight="SemiBold"/>
+    <TextBlock Text="Orbit Presence 0.9.2" FontSize="19" FontWeight="SemiBold"/></DockPanel>
+   <TextBlock Name="UpdateStatus" Text="Check GitHub Releases for a newer version." Margin="0,8,0,12" Foreground="#C3D0E3"/>
+   <WrapPanel><Button Name="CheckUpdate" Content="Check for updates" Margin="0,0,8,4"/>
+    <Button Name="InstallUpdate" Content="Install and restart" Background="{StaticResource Mint}" Foreground="#102122" Visibility="Collapsed" Margin="0,0,0,4"/></WrapPanel>
+   <TextBlock Name="UpdateNotes" Style="{StaticResource Mute}" Margin="0,8,0,0" Visibility="Collapsed"/>
+   <Border Height="1" Background="#283247" Margin="0,14,0,14"/>
+   <DockPanel><Button Name="UpdateChannel" DockPanel.Dock="Right" Padding="14,7" MinWidth="100"/>
+    <TextBlock Text="Release channel" FontWeight="SemiBold"/></DockPanel>
+   <TextBlock Name="ChannelHint" Style="{StaticResource Mute}" Margin="0,5,0,15"/>
+   <DockPanel><CheckBox DockPanel.Dock="Right" Name="AutoUpdates" AutomationProperties.Name="Daily update checks"/>
+    <TextBlock Text="Check automatically" FontWeight="SemiBold"/></DockPanel>
+   <TextBlock Text="Check GitHub at startup and every 24 hours while Orbit runs. No usage data is sent. Save to apply. Installation is always manual." Style="{StaticResource Mute}" Margin="0,6,0,0"/>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Text="Settings recovery" FontWeight="SemiBold" FontSize="16"/>
+   <TextBlock Name="BackupStatus" Style="{StaticResource Mute}" Margin="0,6,0,12"/>
+   <WrapPanel><Button Name="BackupNow" Content="Back up now" Padding="12,8" Margin="0,0,7,5"/><Button Name="RestoreSettings" Content="Restore  ▾" Padding="12,8" Margin="0,0,7,5"/><Button Name="OpenBackups" Content="Open folder" Padding="12,8" Margin="0,0,0,5"/></WrapPanel>
+  </StackPanel></Border>
+ </StackPanel>
+ <StackPanel Name="ChangeView" Visibility="Collapsed">
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Text="0.9.2   /   Artwork packs" Foreground="{StaticResource Mint}" FontWeight="SemiBold" FontSize="18"/>
+   <TextBlock Text="All animated symbols now follow the selected pack. Review custom symbols in Artwork packs and reset one or all. Older assignments from a different pack revert to the default symbol." Margin="0,10,0,14"/>
+   <TextBlock Text="0.9.1   /   Live Activity" Foreground="{StaticResource Mint}" FontWeight="SemiBold" FontSize="18"/>
+   <TextBlock Text="Live Activity now prioritizes Codex actions. Pick Balanced or Statistics under Presence editor → Rotation. Open History on the dashboard to compare local activity with Discord acknowledgements." Margin="0,10,0,14"/>
+   <TextBlock Text="0.9.0   /   Public beta 1" Foreground="{StaticResource Mint}" FontWeight="SemiBold" FontSize="18"/>
+   <TextBlock Text="Preview four community presets in the Presence editor. Export a favorite or load it as a draft without changing sharing permissions." Margin="0,10,0,8"/>
+   <TextBlock Text="Choose Stable or Beta, check for signed releases and install an update with a restart. Orbit saves your settings before updating." Style="{StaticResource Mute}"/>
+   <Border Height="1" Background="#283247" Margin="0,16"/>
+   <TextBlock Text="0.7.2   /   Profile totals" FontWeight="SemiBold"/>
+   <TextBlock Text="See profile and local history side by side. The All time card follows your shared profile total." Style="{StaticResource Mute}" Margin="0,6,0,16"/>
+   <TextBlock Text="0.7.0   /   Your year in Orbit" FontWeight="SemiBold"/>
+   <TextBlock Text="Live dashboard, detailed token analytics, goals, Wrapped and Smart Rotation 3.0." Style="{StaticResource Mute}" Margin="0,6,0,4"/>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Text="Beta feedback" FontWeight="SemiBold" FontSize="16"/>
+   <TextBlock Text="Issues are public. Remove personal data, project names and session details before posting. Nothing is attached automatically." Margin="0,6,0,12" Style="{StaticResource Mute}"/>
+   <WrapPanel><Button Name="ReportBug" Content="Report a bug  ↗" Margin="0,0,8,0"/><Button Name="ReleasePage" Content="All releases  ↗"/></WrapPanel>
+  </StackPanel></Border>
+ </StackPanel>
+ <StackPanel Name="SystemGeneral">
+
+<Border Style="{StaticResource Box}"><StackPanel>
+<DockPanel><Button Name="StatsZone" DockPanel.Dock="Right" Margin="12,0,0,0" Padding="12,7" MinWidth="132" VerticalAlignment="Center"/><TextBlock Text="Statistics time zone" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+<TextBlock Style="{StaticResource Mute}" Margin="0,6,0,0" Text="Sets the day boundary for Analytics, Recap and daily cards. UTC is independent of Windows. Profile dates stay as reported. Older daily totals keep their dates when a conversion is uncertain."/>
+</StackPanel></Border>
+<Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Background assistant" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Startup" AutomationProperties.Name="Start with Windows" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Start with Windows" FontWeight="SemiBold"/><TextBlock  Text="Orbit starts in the system tray when you sign in." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></DockPanel><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Chat" AutomationProperties.Name="Detect ChatGPT Desktop" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Detect ChatGPT Desktop" FontWeight="SemiBold"/></StackPanel></DockPanel><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Code" AutomationProperties.Name="Detect Codex Desktop" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Detect Codex Desktop" FontWeight="SemiBold"/></StackPanel></DockPanel><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Background" AutomationProperties.Name="Show activity in the background" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show activity in the background" FontWeight="SemiBold"/></StackPanel></DockPanel><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Idle" AutomationProperties.Name="Show idle sessions" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Show idle sessions" FontWeight="SemiBold"/><TextBlock  Text="Turn this off to hide quiet background sessions immediately. Set the idle delay under Presence editor → Rotation." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></DockPanel></StackPanel></Border><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Codex hooks" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><DockPanel Margin="0,9"><CheckBox DockPanel.Dock="Right" Name="Hooks" AutomationProperties.Name="Enable Codex hooks" Margin="14,0,0,0"/><StackPanel><TextBlock Text="Enable Codex hooks" FontWeight="SemiBold"/><TextBlock  Text="In Codex, open Settings → Hooks to review and trust the Orbit commands. Registration alone does not enable delivery." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></DockPanel><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Registered hooks" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="HookCount" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Reception" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="Reception" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Last event" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Name="LastHook" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid><TextBlock  Text="Reception covers all sessions. Only the selected session controls your status. Signal files contain a category and are named by session ID. Orbit removes files older than one day at startup." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/></StackPanel></Border><Border Style="{StaticResource Box}"><StackPanel><TextBlock Text="Installation" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/><TextBlock  Text="Removing the integration disables Orbit’s hooks and automatic startup, then quits the app. Your local data stays on this device." Style="{StaticResource Mute}" Margin="0,5,0,8" LineHeight="19"/><WrapPanel><Button Name="OpenDir" Content="Open data folder" HorizontalAlignment="Left" Margin="0,7,10,3"/><Button Name="Remove" Content="Remove integration" HorizontalAlignment="Left" Margin="0,7,10,3"/><Button Name="Exit" Content="Quit" HorizontalAlignment="Left" Margin="0,7,10,3"/></WrapPanel></StackPanel></Border></StackPanel></StackPanel>
+    </StackPanel>
+   </ScrollViewer>
+   <Border Grid.Row="2" Padding="30,14" BorderBrush="#232C41" BorderThickness="0,1,0,0">
+    <DockPanel>
+     <Button Name="Save" DockPanel.Dock="Right" Content="Save" Background="{StaticResource Mint}" Foreground="#0E2929" Margin="13,0,0,0" Padding="22,10"/>
+     <Button Name="Hide" DockPanel.Dock="Right" Content="Hide to tray" Padding="16,10"/>
+     <TextBlock Name="Notice" Margin="0,0,14,0" Style="{StaticResource Mute}" Text="Orbit keeps running when you close this window."/>
+    </DockPanel>
+   </Border>
+  </Grid>
+ </Grid>
+</Window>
+
+

@@ -1,8 +1,9 @@
 <div align="center">
   <img src="docs/showcase/cover.png" width="640" alt="Orbit — Your AI activity, in motion.">
   <h1>Orbit Presence</h1>
-  <p>Show your ChatGPT and Codex desktop activity on Discord.<br>Preview each card locally and choose what your friends can see.</p>
+  <p>Open-source Discord Rich Presence for ChatGPT and Codex on Windows.<br>Preview each card locally and choose what your friends can see.</p>
   <p><a href="https://github.com/laurojillian/orbit-presence/releases/download/v0.9.2-beta.1/OrbitPresence.exe"><strong>↓ Download for Windows x64</strong></a> &nbsp; · &nbsp; <a href="https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.2-beta.1">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="docs/Guide.md">User guide</a></p>
+  <p><a href="src">Source code</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Build and contribute</a> &nbsp; · &nbsp; <a href="LICENSE">MIT license</a></p>
   <sub>0.9.2 Beta 1 &nbsp; · &nbsp; 166 MiB &nbsp; · &nbsp; .NET 10 included &nbsp; · &nbsp; Discord sharing starts off</sub>
 </div>
 
@@ -67,6 +68,20 @@ Presets change cards and timing. They leave sharing permissions and highlights i
 
 Issues are public. Use fictional examples and omit session logs, settings, credentials and identifying details.
 
-The app source is outside this repository. GitHub’s automatic source archives contain these docs, presets and artwork. Use the Windows EXE to install Orbit.
+## Build from source
+
+On Windows x64 with the .NET 10 SDK, open PowerShell in the repository root and run the following command.
+
+```powershell
+.\Build.ps1 -Test
+```
+
+The script publishes a self-contained `artifacts\win-x64\OrbitPresence.exe` and runs the test suite without installing Orbit. The public Discord application ID is included. [Build instructions, test privacy and fork configuration](CONTRIBUTING.md)
+
+The original [0.9.2 release tag](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.2-beta.1) predates the source upload. Use this checkout to rebuild the app with SDK 10.0.405. Compare the SHA-256 printed by the script with the release checksum.
+
+## License
+
+Orbit’s code, original artwork, presets and documentation are available under the [MIT License](LICENSE). Keep the copyright and license notice with copies. Dependencies have their [own notices](docs/Notices.md).
 
 <sub>Independent community project. No affiliation with OpenAI or Discord. [Third-party notices](docs/Notices.md)</sub>

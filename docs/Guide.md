@@ -1,12 +1,12 @@
-# Orbit Presence 0.9.2 · Public beta 1
+# Orbit Presence 0.9.3 · Public beta 1
 
 Orbit is a Windows tray app that previews ChatGPT and Codex activity and can share it through Discord Rich Presence. The interface is in English. Desktop detection recognizes German and English controls. Browser sessions are outside the scope of this build.
 
-[Get started](#get-started) · [Activity](#live-activity-engine) · [Updates](#update-orbit) · [Analytics](#analytics) · [Privacy](#privacy-center) · [Profiles](#profiles) · [Artwork](#artwork-packs) · [Editor](#presence-editor) · [Removal](#remove-the-integration)
+[Get started](#get-started) · [Codex limits](#codex-limits) · [Activity](#live-activity-engine) · [Updates](#update-orbit) · [Analytics](#analytics) · [Privacy](#privacy-center) · [Profiles](#profiles) · [Artwork](#artwork-packs) · [Editor](#presence-editor) · [Removal](#remove-the-integration)
 
 ## Get started
 
-[Download the beta](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.2-beta.1) · [Screenshot tour and troubleshooting](Tour.md)
+[Download the beta](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.3-beta.1) · [Screenshot tour and troubleshooting](Tour.md)
 
 To compare the checksum, open PowerShell in your download folder and run the command below. Compare the full result with the SHA-256 on the release page before opening the EXE.
 
@@ -21,6 +21,24 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\OrbitPresence.exe
 5. Open **Discord**, enable **Share activity on Discord** and click **Save**. Keep Discord Desktop running with activity sharing enabled. No token, secret or server invitation is required.
 
 The preview shows the activity Orbit intends to send. Discord controls the final layout, application name and visibility. On the Discord tab, **Status artwork** shows whether Orbit sent a static image, sent a GIF link or received a media proxy reference from Discord. A proxy reference confirms that Discord accepted the image. Animation playback depends on the viewer’s client and settings.
+
+## Codex limits
+
+Go to **Discord → Codex limits**, select the 5-hour window, the weekly window or both, then click **Save**. This applies to every Codex profile. The default is **Off**.
+
+| Display | What happens |
+| --- | --- |
+| Off | Orbit stops checking limits and hides the meters. |
+| Dashboard only | You can see the meters in Orbit. The percentages stay off Discord. |
+| Pinned text | Orbit puts remaining percentages first on the second line of each visible Codex card. Long card text may be shortened. |
+| Link buttons | Other viewers can see the percentages as buttons. Both card lines stay intact. |
+| Text + buttons | Combines pinned text and link buttons. |
+
+Discord sharing must also be enabled for others to see the percentages. The buttons open [OpenAI’s public Codex pricing page](https://developers.openai.com/codex/pricing/). The links contain no account details. The colored bars appear in Orbit. Hover over a bar for the reset time in your Windows time zone when available.
+
+When enabled during visible Codex activity, Orbit requests limits from the local Codex app server about every two minutes. It keeps the readings in memory and shows the percentage **remaining**. Your account may report only one window. If you see **Not reported**, that window stays off Discord. Missing or expired values never count as zero. Choose **Weekly only** if you only have a weekly allowance.
+
+[View a sample dashboard](Tour.md#check-your-remaining-allowance)
 
 ## Live Activity Engine
 
@@ -55,7 +73,7 @@ Loading a preset leaves your existing permissions and smart highlights in place.
 
 ### Update Orbit
 
-For manual upgrades from 0.7.2, 0.9.0 or 0.9.1, save your drafts, quit from the tray, then open the new executable and confirm. Check the release checksum before running it. Orbit keeps a copy of the previous executable and backs up saved settings. Your Windows startup and Codex hook choices stay in place.
+For manual upgrades from earlier versions, save your drafts, quit from the tray, then open the new executable and confirm. Check the release checksum before running it. Orbit keeps a copy of the previous executable and backs up saved settings. Your Windows startup and Codex hook choices stay in place.
 
 From this beta onward, **System → Updates** checks public GitHub Releases. Choose **Stable** for stable builds only, or **Beta** to include public betas. This build defaults to Beta and leaves automatic checks off. Save to persist a channel change. Automatic checks run when enabled, at startup and every 24 hours while Orbit runs. GitHub receives a standard request including the app version and network address. Orbit sends no session data in that request.
 
@@ -322,7 +340,7 @@ With smart rotation on, a quiet background session shows Idle after 3 minutes an
 - **Selected session.** Orbit reads usage records in the last 512 KiB of the selected Codex session log when counters change. Input includes cached input. Output includes reasoning tokens. A dash means the value is unavailable. The total can update before the breakdown. Individual ChatGPT chat token counts are unavailable.
 - **Time.** Orbit estimates time since setup while the desktop window is in the foreground or generating a response. Paused time is excluded. The profile timer measures the current session. Tracked time can join the rotation after one minute.
 - **Hooks.** Orbit receives events through standard input. Each signal file contains a category and is named after the session ID. Orbit classifies tool names and checks the start of shell commands for common test runners and debuggers in memory. It never writes raw hook input to its signal files. Only the signal from the selected local Codex Desktop session drives the detailed presence. The desktop selection can lag behind a session switch. Brief events may fall between updates. Events over 2 MiB are ignored. Orbit removes signals older than one day at startup.
-- **Sharing.** Orbit sends the two activity lines, an optional image reference and an optional timestamp to the local Discord client. Chat text, commands and full paths stay on your computer. An enabled project name may reveal a working folder name.
+- **Sharing.** Orbit sends the two activity lines, an optional image reference, an optional timestamp and optional limit buttons to the local Discord client. Chat text, commands and full paths stay on your computer. An enabled project name may reveal a working folder name.
 
 ## Detailed Codex activity
 

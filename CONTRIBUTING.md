@@ -46,7 +46,7 @@ Independent distributions should change the repository and public verification k
 Download the EXE and its adjacent `.sig` file from the same GitHub release. From a trusted copy of this repository, run PowerShell 7 with the expected release tag. The script reads the files without launching Orbit.
 
 ```powershell
-.\tools\Verify-Release.ps1 -Executable .\OrbitPresence.exe -Tag v0.9.2-beta.1
+.\tools\Verify-Release.ps1 -Executable .\OrbitPresence.exe -Tag v0.9.3-beta.1
 ```
 
 [Sign-Release.ps1](tools/Sign-Release.ps1) is for release maintainers. It signs the built executable with a matching 3072-bit RSA private key protected by Windows DPAPI for the current user, verifies the result and writes SHA-256 checksums. Keep the key outside the repository. The signature belongs to the Orbit updater and is separate from Windows Authenticode.

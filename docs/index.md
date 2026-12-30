@@ -1,6 +1,6 @@
 # Orbit Presence · Artwork gallery
 
-[Windows beta](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.2-beta.1) · [Setup guide](https://github.com/laurojillian/orbit-presence/blob/main/docs/Guide.md) · [GitHub](https://github.com/laurojillian/orbit-presence)
+[Windows beta](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.3-beta.1) · [Setup guide](https://github.com/laurojillian/orbit-presence/blob/main/docs/Guide.md) · [GitHub](https://github.com/laurojillian/orbit-presence)
 
 Compare the same **Thinking** animation in all nine packs. Open **Artwork packs** in Orbit, select a profile and choose a pack. Pick a different symbol for any activity. Every symbol follows the selected style.
 

@@ -1,6 +1,6 @@
 # A tour of Orbit Presence
 
-[Download the Windows beta](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.2-beta.1) · [Full guide](Guide.md) · [Artwork gallery](index.md)
+[Download the Windows beta](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.3-beta.1) · [Full guide](Guide.md) · [Artwork gallery](index.md)
 
 These screenshots use fictional data. The simulator illustrates a profile card. Discord controls the final layout, timing and animation playback.
 
@@ -15,6 +15,12 @@ Use **Live simulator** to step through a playlist without sharing. Pick Codex or
 Open **Dashboard → History** to see a timeline of the selected Codex session. Compare the local artwork with the latest acknowledgement from Discord Desktop.
 
 ![Dashboard with recent activity and local artwork](showcase/activity.png)
+
+## Check your remaining allowance
+
+Under **Discord → Codex limits**, pick **Dashboard only** for a private view or **Pinned text** to keep the percentages on each Codex card. In this example, 82% of the 5-hour allowance and 68% of the weekly allowance remain. [See the display options](Guide.md#codex-limits).
+
+![Sample dashboard with remaining Codex limits and pinned preview text](showcase/limits.png)
 
 ## Pick a style
 

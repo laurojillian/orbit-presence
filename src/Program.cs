@@ -116,7 +116,7 @@ sealed partial class Shell
         Bind("Privacy",()=>Launch("https://support.discord.com/hc/en-us/articles/7931156448919"));
         Bind("Pause",Toggle);Bind("Remove",Remove);
         Get<Slider>("Interval").ValueChanged+=(_,_)=>Set("Seconds",((int)Get<Slider>("Interval").Value)+" sec");
-        InitEditor();InitProfiles();InitPacks();InitSimulator();InitInsights();InitZone();InitProgress();InitSeven();InitUpdates();InitActivity();Fill();Navigate(0);
+        InitEditor();InitProfiles();InitPacks();InitSimulator();InitInsights();InitZone();InitProgress();InitSeven();InitUpdates();InitActivity();InitLimits();Fill();Navigate(0);
         Window.Closing+=(_,a)=>{if(!exiting){a.Cancel=true;Window.Hide();}};
         Window.IsVisibleChanged+=(_,_)=>{if(Window.IsVisible){Render();if(!dry)timer.Start();}else {agent.EndDemo();timer.Stop();DefaultWrapped();ReleaseHistory();ClearAccount();}};
         timer.Tick+=(_,_)=>Render();
@@ -162,7 +162,7 @@ sealed partial class Shell
     }
     void Fill(Options? restored=null)
     {
-        Options o=restored??Saved;LoadSeven(o);PickActivity(o.ActivityMode);
+        Options o=restored??Saved;LoadSeven(o);PickActivity(o.ActivityMode);PickLimits(o.LimitDisplay,o.LimitWindows);
         C("AutoUpdates").IsChecked=o.AutoUpdates;SetChannel(o.BetaUpdates);
         PickZone(ReportClock.Index(o.StatsZone));
         LoadHighlights(o.Highlights);
@@ -253,6 +253,7 @@ sealed partial class Shell
         B("Pause").Content=agent.Paused?"Resume":"Pause";
         Set("HookCount",hookCount<0?"Check hooks.json":hookCount+" / "+HookManager.Events.Length);
         var s=agent.Live;
+        if(Page==0)RenderLimits(s,agent.Effective??Saved);
         if(Page==0){UpdateAccount();UpdateHistory();RenderLive();}
         if(Page==10){UpdateAccount();UpdateHistory();RenderProgress();return;}
         if(Page==9){RenderPrivacy();return;}
@@ -287,7 +288,7 @@ sealed partial class Shell
         RenderTrace(s,o);
         B("EditingProfile").Content=agent.ActiveName+"  ›";
         Artwork(Theme.Local(o,s.Current.Icon),"Hero",o.Art,o.Animate);
-        Set("Details",s.Current.Details);Set("State",s.Current.State);
+        Set("Details",s.Current.Details);Set("State",s.StateLine(o));
         var elapsed=DateTimeOffset.UtcNow.ToUnixTimeSeconds()-s.Start;
         Set("Timer",o.Timer&&s.Start>0?Duration(elapsed):"");
         Set("Position",s.Cards.Length==1?"Single card":$"Card {s.Index+1} of {s.Cards.Length}");

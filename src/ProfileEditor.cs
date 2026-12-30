@@ -137,14 +137,14 @@ sealed partial class Shell
     }
     Options ReadAll(){
         var root=profiles[0].Apply(new Options{Project=true});
-        return root with{ActivityMode=activityDraft,AutoUpdates=On("AutoUpdates"),BetaUpdates=betaDraft,StatsZone=ReportClock.Choices[zoneIndex],Privacy=PrivacyDraft(),Profiles=profiles.Skip(1).ToArray(),FixedProfile=pin,
+        return root with{LimitDisplay=limitDraft,LimitWindows=windowDraft,ActivityMode=activityDraft,AutoUpdates=On("AutoUpdates"),BetaUpdates=betaDraft,StatsZone=ReportClock.Choices[zoneIndex],Privacy=PrivacyDraft(),Profiles=profiles.Skip(1).ToArray(),FixedProfile=pin,
             Local=LocalDraft(),Goals=GoalDraft()??Saved.Goals,Highlights=HighlightDraft(),ProfileStats=On("ProfileStats"),Share=Paths.Release.Configured&&On("Share"),ArtUrl=Input("ArtUrl").Text.Trim(),
             Chat=On("Chat"),Code=On("Code"),Idle=On("Idle"),Background=On("Background")};
     }
     Options ReadOptions(){
         var o=ReadAll();
         var p=Edited();
-        if(editProfile==0)return p.Apply(new Options{Project=true}) with{Local=o.Local,Goals=o.Goals,StatsZone=o.StatsZone,Highlights=o.Highlights,ProfileStats=o.ProfileStats,Share=o.Share,Chat=o.Chat,Code=o.Code,ArtUrl=o.ArtUrl,Idle=o.Idle,Background=o.Background};
+        if(editProfile==0)return p.Apply(new Options{Project=true}) with{LimitDisplay=limitDraft,LimitWindows=windowDraft,Local=o.Local,Goals=o.Goals,StatsZone=o.StatsZone,Highlights=o.Highlights,ProfileStats=o.ProfileStats,Share=o.Share,Chat=o.Chat,Code=o.Code,ArtUrl=o.ArtUrl,Idle=o.Idle,Background=o.Background};
         return p.Apply(o);
     }
 }

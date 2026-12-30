@@ -31,9 +31,10 @@ sealed record Privacy(bool Streamer=false,bool AutoStream=false,ProjectPolicy[]?
         return false;
     }
 }
-sealed record SentActivity(string Details,string State,string Image,string Hover,long Timestamp,DateTime Acknowledged){
+sealed record SentActivity(string Details,string State,string Image,string Hover,long Timestamp,DateTime Acknowledged,string ButtonText=""){
     public static SentActivity From(JsonObject body)=>new(body["details"]?.ToString()??"",body["state"]?.ToString()??"",
         body["assets"]?["large_image"]?.ToString()??"",body["assets"]?["large_text"]?.ToString()??"",
-        body["timestamps"]?["start"]?.GetValue<long>()??0,DateTime.Now);
+        body["timestamps"]?["start"]?.GetValue<long>()??0,DateTime.Now,
+        body["buttons"] is JsonArray buttons?string.Join(" · ",buttons.Select(b=>b?["label"]?.ToString())):"");
 }
 

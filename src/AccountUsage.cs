@@ -72,7 +72,11 @@ static class AccountReader
         }
         throw new EndOfStreamException();
     }
-    public static async Task<AccountUsage> Read(CancellationToken cancellation){
+    public static Task<AccountUsage> Read(CancellationToken cancellation)=>
+        Query("account/usage/read",AccountUsage.Parse,cancellation);
+    public static Task<CodexLimits> ReadLimits(CancellationToken cancellation)=>
+        Query("account/rateLimits/read",CodexLimits.Parse,cancellation);
+    static async Task<T> Query<T>(string method,Func<JsonElement,T> parse,CancellationToken cancellation){
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         limit.CancelAfter(TimeSpan.FromSeconds(18));
         var cancel=limit.Token;
@@ -95,8 +99,8 @@ static class AccountReader
             await Send(new{id=1,method="initialize",@params=new{clientInfo=new{name="orbit_presence",title="Orbit Presence",version=ReleaseId.CurrentTag[1..]},capabilities=new{experimentalApi=true}}});
             await Response(child.StandardOutput,1,cancel);
             await Send(new{method="initialized",@params=new{}});
-            await Send(new{id=2,method="account/usage/read",@params=new{}});
-            var usage=AccountUsage.Parse(await Response(child.StandardOutput,2,cancel));
+            await Send(new{id=2,method,@params=new{}});
+            var usage=parse(await Response(child.StandardOutput,2,cancel));
             child.StandardInput.Close();
             if(!child.WaitForExit(1500))End();
             return usage;

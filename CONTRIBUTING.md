@@ -21,7 +21,7 @@ Tests use a temporary hook profile, a simulated Discord connection and synthetic
 | App startup and WPF interface | [Program.cs](src/Program.cs), [Main.xaml.txt](src/Main.xaml.txt) |
 | Desktop detection and hooks | [Desktop.cs](src/Desktop.cs), [Setup.cs](src/Setup.cs), [ActivityEngine.cs](src/ActivityEngine.cs) |
 | Discord connection and cards | [Presence.cs](src/Presence.cs), [Layout.cs](src/Layout.cs), [Profiles.cs](src/Profiles.cs) |
-| Statistics | [AccountUsage.cs](src/AccountUsage.cs), [HistoryTokens.cs](src/HistoryTokens.cs) |
+| Statistics | [AccountUsage.cs](src/AccountUsage.cs), [HistoryTokens.cs](src/HistoryTokens.cs), [CodexLimits.cs](src/CodexLimits.cs) |
 | Update verification and rollback | [Updates.cs](src/Updates.cs), [Upgrade.cs](src/Upgrade.cs) |
 | Test runner | [Tests.cs](src/Tests.cs) and the other `*Tests.cs` files |
 
@@ -40,3 +40,13 @@ Independent distributions should change the repository and public verification k
 ## Artwork
 
 [art.py](art.py) draws the icons and GIFs with Python and Pillow. To regenerate from the repository root, run `python art.py` for Orbit Original and `python art.py --packs` for the other eight packs. These commands overwrite files in `src/Assets`. Review your changes, then copy changed GIFs to `docs/assets` so previews and Discord match. [OrbitArt1024.cs](tools/OrbitArt1024.cs) is an optional Windows renderer for the five original static images. It accepts a destination folder and a proof PNG path.
+
+## Check a release
+
+Download the EXE and its adjacent `.sig` file from the same GitHub release. From a trusted copy of this repository, run PowerShell 7 with the expected release tag. The script reads the files without launching Orbit.
+
+```powershell
+.\tools\Verify-Release.ps1 -Executable .\OrbitPresence.exe -Tag v0.9.2-beta.1
+```
+
+[Sign-Release.ps1](tools/Sign-Release.ps1) is for release maintainers. It signs the built executable with a matching 3072-bit RSA private key protected by Windows DPAPI for the current user, verifies the result and writes SHA-256 checksums. Keep the key outside the repository. The signature belongs to the Orbit updater and is separate from Windows Authenticode.

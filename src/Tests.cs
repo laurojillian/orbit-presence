@@ -72,6 +72,7 @@ static partial class Tests
         }
         ActivityTests(view,d,o);
         Ipc(s,o).GetAwaiter().GetResult();
+        Ipc(s with{Limits=CodexLimits.Sample},o with{LimitDisplay=LimitDisplay.Both}).GetAwaiter().GetResult();
         var demo=Simulation.Build(o with{Theme=new("neon")},0,"Codex",0);
         Ipc(new Broadcast(demo,0,1234).Frame(0)!,demo.Settings,"neon-editing").GetAwaiter().GetResult();
         foreach(var pack in new[]{"supernova","blackhole","cyberpunk"})
@@ -95,7 +96,7 @@ static partial class Tests
         window.Get<TextBox>("ArtUrl").Text="http://example.org";
         window.Get<Button>("Save").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Check(window.Get<TextBlock>("Notice").Text=="Enter a public HTTPS URL for your artwork folder.","Artwork validation");
-        window.Cleanup();CheckEditor(view,d,o);CheckStudio(view,d,o);CheckInsights(view,d,o);CheckMilestones(view,d,o);CheckTimeHistory(view,d,o);CheckCalendar(view,d,o);CheckHistoryTokens();CheckHistorySharing(view,d,o);CheckSeven(view,d,o);CheckBeta(o);CheckActivityEngine(view,d,o);app.Shutdown();
+        window.Cleanup();CheckEditor(view,d,o);CheckStudio(view,d,o);CheckInsights(view,d,o);CheckMilestones(view,d,o);CheckTimeHistory(view,d,o);CheckCalendar(view,d,o);CheckHistoryTokens();CheckHistorySharing(view,d,o);CheckSeven(view,d,o);CheckBeta(o);CheckActivityEngine(view,d,o);CheckLimits(view,d,o);app.Shutdown();
         File.WriteAllLines(log,passed);return 0;
     }
     static void ActivityTests(DesktopView v,Stats d,Options o){
@@ -185,6 +186,8 @@ static partial class Tests
                 var reply=JsonNode.Parse((await Rpc.Read(server,ct)).Item2)!;
                 var activity=reply["args"]!["activity"];
                 if(reply["cmd"]!.ToString()!="SET_ACTIVITY"||isClear!=(activity==null))throw new Exception("Payload");
+                if(!isClear&&(activity?["state"]?.ToString()!=s.StateLine(o)||
+                    ((activity?["buttons"] as JsonArray)?.Count??0)!=s.LimitButtons(o).Length))throw new Exception("Card limits mismatch");
                 if(!isClear && activity?["assets"]?["large_image"]?.ToString()!=o.ActualArt+"/"+image+".gif")throw new Exception("GIF payload");
                 await Rpc.Write(server,1,JsonSerializer.SerializeToUtf8Bytes(new{nonce=reply["nonce"]!.ToString(),data=new{assets=new{large_image="mp:external/mock"}}}),ct);
             }
@@ -192,7 +195,7 @@ static partial class Tests
         using var rpc=new Rpc(prefix,build);
         await rpc.Sync(s,o);
         Check(rpc.Status=="Connected to Discord","RPC mock connect, ping and publish "+image);
-        Check(rpc.LastSent?.Details==s.Current.Details&&rpc.LastSent.State==s.Current.State&&rpc.LastSent.Image.EndsWith(image+".gif"),"Acknowledged activity matches sent fields");
+        Check(rpc.LastSent?.Details==s.Current.Details&&rpc.LastSent.State==s.StateLine(o)&&rpc.LastSent.ButtonText==string.Join(" · ",s.LimitButtons(o))&&rpc.LastSent.Image.EndsWith(image+".gif"),"Acknowledged activity matches sent fields");
         Check(rpc.Artwork=="GIF accepted by Discord media proxy","RPC image acknowledgement");
         await rpc.Sync(s,o with{Share=false});
         Check(rpc.LastSent==null,"Clear removes acknowledged preview");
@@ -220,7 +223,7 @@ static partial class Tests
         var shell=new Shell(a,true);var w=shell.Window;
         w.Width=1040;w.Height=744;
         var root=(FrameworkElement)w.Content;
-        for(int i=0;i<56;i++){
+        for(int i=0;i<60;i++){
             shell.Navigate(i>=34?1:i>=27?10:i>=24?5:i>=14?(i is 17 or 18 or >=20?1:9):i>=9?new[]{6,7,8,6,8}[i-9]:Math.Min(i,5));
             if(i>=27&&i<34){
                 shell.DismissNotice();
@@ -306,7 +309,16 @@ static partial class Tests
                 shell.SelectScene("editing");shell.SetSymbol("testing");
                 shell.SelectScene("compact");shell.SetSymbol("terminal");
             }
-            int width=i is 55 or 51 or 53 or 46 or 48 or 38 or 41 or 42 or 7 or 13 or 18 or 19 or 21 or 23 or 26 or 30 or 31 or 32 or 34?794:1024;
+            if(i>=56){
+                a.Options=a.Options with{LimitDisplay=LimitDisplay.Text};
+                a.Effective=a.Options;
+                a.Live=a.Live! with{Limits=i==57?new CodexLimits(null,new(68,null)):CodexLimits.Sample};
+                shell.PickLimits(LimitDisplay.Text,LimitWindows.Both);
+                shell.Navigate(i>=58?3:0);
+                if(i==56&&shell.Get<StackPanel>("EventPanel").Visibility==Visibility.Visible)
+                    shell.Get<Button>("ShowHistory").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            int width=i is 57 or 59 or 55 or 51 or 53 or 46 or 48 or 38 or 41 or 42 or 7 or 13 or 18 or 19 or 21 or 23 or 26 or 30 or 31 or 32 or 34?794:1024;
             shell.Render();root.Measure(new Size(width,704));root.Arrange(new Rect(0,0,width,704));root.UpdateLayout();shell.Render();root.UpdateLayout();
             if(i==40)Shell.WritePng((BitmapSource)shell.Get<System.Windows.Controls.Image>("WrappedImage").Source,Path.Combine(dest,"wrapped.png"));
             if(i==29||i==33)Shell.WritePng((BitmapSource)shell.Get<System.Windows.Controls.Image>("RecapImage").Source,Path.Combine(dest,i==29?"recap.png":"month.png"));

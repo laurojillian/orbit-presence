@@ -120,6 +120,8 @@ sealed partial class Shell
         Set("SentTime",last?.Acknowledged.ToString("HH:mm:ss")??"");
         Set("SentStatus",last==null?"No confirmed activity  ·  "+(agent.Paused?"Paused":agent.Link):"Playing  ·  "+Paths.Release.ApplicationName+"  ·  Last update accepted by Discord");
         Set("SentFirst",last?.Details??"");Set("SentSecond",last?.State??"");
+        Set("SentLimits",last?.ButtonText is {Length:>0} labels?"Buttons  ·  "+labels:"");
+        Get<TextBlock>("SentLimits").Visibility=ShowIf(last?.ButtonText.Length>0);
         Set("SentClock",last is {Timestamp:>0}?"Start  ·  "+DateTimeOffset.FromUnixTimeSeconds(last.Timestamp).LocalDateTime.ToString("MMM d, HH:mm:ss"):"No timer");
         Set("SentAsset",last is {Image.Length:>0}?last.Hover+"  ·  "+last.Image:"No artwork");
         Set("StreamHint",Saved.Privacy.AutoStream?(agent.StreamDetected?"Streaming software detected. Activity is hidden.":"Monitoring OBS and Streamlabs locally."):"Checks for the running app, including when you are offline. Off by default.");

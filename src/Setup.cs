@@ -22,6 +22,8 @@ record Distribution(string ApplicationId, string AssetBaseUrl, string Applicatio
 }
 record Options
 {
+    public LimitDisplay LimitDisplay {get;set;}
+    public LimitWindows LimitWindows {get;set;}
     public ActivityMode ActivityMode {get;set;}=ActivityMode.Live;
     public string StatsZone {get;set;}="Windows";
     public Privacy Privacy {get;set;}=new();
@@ -78,6 +80,9 @@ static class Paths
     }
     public static Options ReadOptions(string path){
         var o=JsonSerializer.Deserialize<Options>(File.ReadAllText(path))??throw new InvalidDataException();
+        if(!Enum.IsDefined(o.LimitDisplay)||!Enum.IsDefined(o.LimitWindows)){
+            o.LimitDisplay=LimitDisplay.Off;o.LimitWindows=LimitWindows.Both;
+        }
         if(!Enum.IsDefined(o.ActivityMode))o.ActivityMode=ActivityMode.Live;
         o.Local??=new();if(o.Goals?.Valid()!=true)o.Goals=new();
         if(o.Highlights?.Valid()!=true)o.Highlights=new();

@@ -9,8 +9,8 @@
     <AssemblyName>OrbitPresence</AssemblyName>
     <RootNamespace>Orbit</RootNamespace>
     <ApplicationIcon>Assets\orbit.ico</ApplicationIcon>
-    <Version>0.9.2-beta.1</Version>
-    <FileVersion>0.9.2.1</FileVersion>
+    <Version>0.9.3-beta.1</Version>
+    <FileVersion>0.9.3.1</FileVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>

@@ -44,7 +44,7 @@ sealed partial class Shell{
         string sync="No confirmed activity";
         if(shared&&ack!=null){
             string image=Presence.ImageKey(opts,s.Current.Icon);
-            if(ack.Details==s.Current.Details&&ack.State==s.Current.State&&ack.Image==image&&ack.Timestamp==(opts.Timer?Math.Max(s.Start,0):0))
+            if(ack.Details==s.Current.Details&&ack.State==s.StateLine(opts)&&ack.ButtonText==string.Join(" · ",s.LimitButtons(opts))&&ack.Image==image&&ack.Timestamp==(opts.Timer?Math.Max(s.Start,0):0))
                 status="In sync";
             var asset=ack.Image.Split('/').Last();
             sync=ack.Acknowledged.ToString("HH:mm:ss")+"   "+(asset==""?"Artwork off":asset);

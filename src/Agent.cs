@@ -3,6 +3,7 @@ sealed class Agent
 {
     readonly Rpc rpc=new();
     public readonly ProfileFeed Feed=new();
+    readonly LimitFeed limits=new();
     public readonly HistoryFeed UsageHistory=new();
     public volatile Options Options;
     public volatile bool Paused;
@@ -160,6 +161,9 @@ sealed class Agent
             if(protection!="")snap=new(view,stats,[new("No activity",protection,"idle")],0,0,protection);
             lastRevision=revision;
             if(Paused)snap=new(new(),stats,[new("Paused","Sharing is paused","idle")],0,0,"Paused");
+            // Decorate the final selection, including highlights and priority events.
+            var allowance=limits.Poll(Demo==null&&CodexLimits.Enabled(snap,active),DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            snap=snap with{Limits=allowance.Data,LimitStatus=allowance.Status};
             // Credit the same measured seconds once to both the daily and the since-setup counters.
             long credited=History.Observe(view,stats,now,today,snap.Reason==""&&(view.Front||view.Busy),protection==""&&!view.Private);
             if(credited>0){
@@ -191,7 +195,7 @@ sealed class Agent
         await rpc.Close();History.Save();WriteTime();
     }
     public async Task Stop(){
-        Volatile.Write(ref stop,true);Feed.Stop();UsageHistory.Stop();Refresh();
+        Volatile.Write(ref stop,true);Feed.Stop();limits.Stop();UsageHistory.Stop();Refresh();
         if(loop!=null)await Task.WhenAny(loop,Task.Delay(4400));
         rpc.Dispose();WriteTime();
     }

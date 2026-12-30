@@ -25,13 +25,13 @@ static partial class Tests{
         Check(!agent.Options.BetaUpdates&&agent.Options.AutoUpdates&&!agent.Options.Share&&!agent.Options.Project&&!agent.Options.ProfileStats&&!agent.Options.Tokens&&
             agent.Options.Layout!.Cards.Length==4,"Channel, daily checks and gallery preserve sharing permissions");
         Click("ChangeTab");Check(ui.Get<StackPanel>("ChangeView").Visibility==Visibility.Visible,"Changelog is accessible");
-        Check(ReleaseId.Parse("v0.9.2")!.Newer(ReleaseId.Current)&&ReleaseId.Parse("v0.9.0-beta.10")!.Newer(ReleaseId.Parse("v0.9.0-beta.9")!)&&
+        Check(ReleaseId.Parse("v0.9.3")!.Newer(ReleaseId.Current)&&ReleaseId.Parse("v0.9.0-beta.10")!.Newer(ReleaseId.Parse("v0.9.0-beta.9")!)&&
               !ReleaseId.Current.Newer(ReleaseId.Current)&&ReleaseId.Parse("v0.9.0/other")==null&&ReleaseId.Parse("v0.9.0-beta.0")==null,"Stable outranks beta and numeric releases sort safely");
         string Entry(string tag,bool beta,bool draft=false,bool sig=true)=>JsonSerializer.Serialize(new{tag_name=tag,prerelease=beta,draft,body="notes",
             assets=new[]{new{name=Updates.Binary,state="uploaded",size=500},new{name=Updates.Signature,state="uploaded",size=sig?384:0}}});
-        var feed="["+string.Join(",",Entry("v0.8.0",false),Entry("v0.9.3-beta.3",true),Entry("v0.9.2",false),Entry("v0.9.0-beta.4",true),
+        var feed="["+string.Join(",",Entry("v0.8.0",false),Entry("v0.9.4-beta.3",true),Entry("v0.9.3",false),Entry("v0.9.0-beta.4",true),
             Entry("v2.0.0",false,true),Entry("v2.1.0",false,false,false),Entry("v2.2.0-beta.1",false))+"]";
-        Check(Updates.Select(feed,false)?.Id.Tag=="v0.9.2"&&Updates.Select(feed,true)?.Id.Tag=="v0.9.3-beta.3","Ignore drafts, channel mismatches and missing signatures");
+        Check(Updates.Select(feed,false)?.Id.Tag=="v0.9.3"&&Updates.Select(feed,true)?.Id.Tag=="v0.9.4-beta.3","Ignore drafts, channel mismatches and missing signatures");
         Check(Updates.Select("[]",true)==null&&Updates.Select("["+Entry("v0.7.2",false)+"]",false)==null,"No downgrade or phantom release");
         using var rsa=RSA.Create(3072);
         var pub=Convert.ToBase64String(rsa.ExportSubjectPublicKeyInfo());

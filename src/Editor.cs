@@ -260,6 +260,10 @@ sealed partial class Shell
             wants&&state.Loading&&state.Data==null?"Syncing profile…":card==null?"Missing text or data":"";
         string a=reason==""?card!.Details:reason;
         string b=reason==""?card!.State:invalid?"Use Insert field to choose a field.":"Check the sample and Appearance settings.";
+        if(reason==""&&view.Mode=="Codex"){
+            var limits=sample==2?live?.VisibleLimits(o):CodexLimits.Sample.Current(0,o.LimitWindows);
+            if(limits!=null)b=limits.Line(b,o.LimitDisplay);
+        }
         Set("DraftFirst",a);Set("DraftSecond",b);
         Get<TextBlock>("DraftFirst").ToolTip=a;Get<TextBlock>("DraftSecond").ToolTip=b;
         var img=Get<System.Windows.Controls.Image>("DraftIcon");

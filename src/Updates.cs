@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Orbit;
 
 sealed record ReleaseId(Version Number,int? Beta){
-    public const string CurrentTag="v0.9.2-beta.1";
+    public const string CurrentTag="v0.9.3-beta.1";
     public static readonly ReleaseId Current=Parse(CurrentTag)!;
     public string Tag=>"v"+Number+(Beta is int n?"-beta."+n:"");
     public static ReleaseId? Parse(string? tag){

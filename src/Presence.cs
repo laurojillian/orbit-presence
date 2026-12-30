@@ -5,6 +5,12 @@ record Card(string Details,string State,string Icon);
 record Snapshot(DesktopView Desktop,Stats Data,Card[] Cards,int Index,long Start,string Reason)
 {
     public Card Current=>Cards[Index];
+    public CodexLimits? Limits {get;init;}
+    public string LimitStatus {get;init;}="";
+    public CodexLimits VisibleLimits(Options opts)=>CodexLimits.Enabled(this,opts)&&Limits!=null?
+        Limits.Current(DateTimeOffset.UtcNow.ToUnixTimeSeconds(),opts.LimitWindows):CodexLimits.Empty;
+    public string StateLine(Options opts)=>VisibleLimits(opts).Line(Current.State,opts.LimitDisplay);
+    public string[] LimitButtons(Options opts)=>VisibleLimits(opts).Buttons(opts.LimitDisplay);
 }
 static class Presence
 {
@@ -50,7 +56,13 @@ static class Presence
     {
         if(s.Reason!="")throw new InvalidOperationException();
         var c=s.Current;
-        var body=new JsonObject{["type"]=0,["details"]=c.Details,["state"]=c.State};
+        var body=new JsonObject{["type"]=0,["details"]=c.Details,["state"]=s.StateLine(o)};
+        var buttons=s.LimitButtons(o);
+        if(buttons.Length>0){
+            var list=new JsonArray();
+            foreach(var label in buttons)list.Add(new JsonObject{["label"]=label,["url"]=CodexLimits.Help});
+            body["buttons"]=list;
+        }
         if(o.Timer&&s.Start>0)body["timestamps"]=new JsonObject{["start"]=s.Start};
         if(o.Art&&o.UrlOK){
             string key=ImageKey(o,c.Icon);

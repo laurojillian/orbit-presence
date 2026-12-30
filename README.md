@@ -78,7 +78,16 @@ On Windows x64 with the .NET 10 SDK, open PowerShell in the repository root and 
 
 The script publishes a self-contained `artifacts\win-x64\OrbitPresence.exe` and runs the test suite without installing Orbit. The public Discord application ID is included. [Build instructions, test privacy and fork configuration](CONTRIBUTING.md)
 
-The original [0.9.2 release tag](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.2-beta.1) predates the source upload. Use this checkout to rebuild the app with SDK 10.0.405. Compare the SHA-256 printed by the script with the release checksum.
+### Which source do I need?
+
+| Version | Where to start |
+| --- | --- |
+| 0.9.2 Beta 1 · Windows download | [Matching source](https://github.com/laurojillian/orbit-presence/tree/b27e3fb394e26e4286d9068680801dcb7d0686c4) · [Source ZIP](https://github.com/laurojillian/orbit-presence/archive/b27e3fb394e26e4286d9068680801dcb7d0686c4.zip) |
+| 0.9.3 Beta 1 · development | [Current source](src) with optional Codex limits |
+
+The original release tag predates the source upload. To reproduce the 0.9.2 download, build the matching source above with SDK 10.0.405 on Windows x64. Compare the SHA-256 printed by the script with the [release checksum](https://github.com/laurojillian/orbit-presence/releases/tag/v0.9.2-beta.1).
+
+**In development builds**, open **Discord → Codex limits** to show remaining allowance on the dashboard or pin it to visible Codex cards. Orbit requests the limit windows reported by the local Codex app server. Missing or expired values stay off Discord. Sharing a percentage makes it visible to other people. Link buttons open the public Codex pricing page. The feature starts off.
 
 ## License
 

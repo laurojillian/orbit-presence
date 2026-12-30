@@ -5,6 +5,11 @@ $project = Join-Path $PSScriptRoot 'src\Orbit.csproj'
 $out = Join-Path $PSScriptRoot 'artifacts\win-x64'
 $exe = Join-Path $out 'OrbitPresence.exe'
 $version = ([xml](Get-Content -LiteralPath $project -Raw)).Project.PropertyGroup.Version
+# Never leave a signature or checksum from a previous build next to a fresh binary.
+foreach ($file in 'OrbitPresence.exe.sig','SHA256SUMS.txt') {
+    $previous = Join-Path $out $file
+    if (Test-Path -LiteralPath $previous -PathType Leaf) { Remove-Item -LiteralPath $previous }
+}
 # Keep the release version identical in Git checkouts and source archives.
 & dotnet publish $project -c Release -o $out -p:EnableSourceControlManagerQueries=false -p:IncludeSourceRevisionInInformationalVersion=false
 if ($LASTEXITCODE) { throw 'Publish failed' }
